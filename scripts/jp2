@@ -1,0 +1,10 @@
+#!/bin/sh
+# Execute the isolated 2.0 binary directly; preserve argv, stdout and status.
+set -eu
+bundle="${JP2_APP:-/Applications/截屏pro 2.0.app}"
+program="$bundle/Contents/MacOS/JiePingPro2"
+if [ ! -x "$program" ]; then
+    printf '未找到截屏pro 2.0，请用 JP2_APP 指向已构建的 .app 包。\n' >&2
+    exit 127
+fi
+exec "$program" "$@"

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>local.JiePingPro.Next</string>
+<key>CFBundleName</key><string>截屏pro 2.0</string>
+<key>CFBundleDisplayName</key><string>截屏pro 2.0</string>
+<key>CFBundleExecutable</key><string>JiePingPro2</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundleVersion</key><string>20003</string>
+<key>CFBundleShortVersionString</key><string>2.0.0</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
+<key>LSUIElement</key><true/>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+<key>NSScreenCaptureUsageDescription</key><string>用来截取你主动选择的屏幕内容并在本机标注。不会录制音频。</string>
+</dict></plist>

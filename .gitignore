@@ -1,0 +1,7 @@
+/.local/
+/target/
+/dist/
+.DS_Store
+*.xcuserstate
+*.p12
+*.key

@@ -1,0 +1,79 @@
+    Finished `release` profile [optimized] target(s) in 0.19s
+     Running unittests src/lib.rs (target/release/build/jieping-desktop/61dfee7cfedeec15/out/jieping_desktop-61dfee7cfedeec15)
+
+running 1 test
+test console::tests::console_mounts_and_sends_real_actions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (target/release/build/jieping-editor/25c492a2fbc727ac/out/jieping_editor-25c492a2fbc727ac)
+
+running 15 tests
+test tests::ffi_null_and_layer_lifecycle ... ok
+test tests::label_validation_and_mask_only_compatibility ... ok
+test tests::image_and_region_validation ... ok
+test tests::blur_and_mosaic_clip_to_bounds_without_leaking_alpha ... ok
+test tests::curved_arrow_selection_follows_the_actual_ink ... ok
+test tests::editable_labels_roundtrip_utf8_and_replace_in_place ... ok
+test tests::preview_cache_commit_cancel_and_z_order ... ok
+test tests::text_uses_alpha_at_display_scale_and_updates_color_size ... ok
+test tests::selected_number_is_editable_with_undo_and_continuation ... ok
+test tests::eraser_interpolates_and_groups_the_whole_gesture ... ok
+test tests::numbered_steps_undo_redo_branch_and_clear ... ok
+test tests::independent_opacity_keeps_redactions_opaque ... ok
+test tests::retina_crop_and_png_match_visible_composite ... ok
+test tests::retina_blur_handles_partial_tiles_and_preserves_border ... ok
+test tests::cached_render_matches_replay_through_mixed_edits ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/release/build/jieping-ink/264c1cb2e6029997/out/jieping_ink-264c1cb2e6029997)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pixels.rs (target/release/build/jieping-ink/ad355d20be79e34a/out/pixels-ad355d20be79e34a)
+
+running 9 tests
+test cover_rounds_out_to_device_pixels_even_when_all_ink_is_clear ... ok
+test matte_black_marker_stays_visible_on_charcoal ... ok
+test muted_ink_lifts_on_dark_screens ... ok
+test arrow_hit_testing_follows_the_visible_curve ... ok
+test highlighter_preserves_black_or_white_type ... ok
+test number_leader_starts_at_ring_and_ends_at_cursor ... ok
+test offscreen_clipping_empty_input_and_duplicate_samples_are_safe ... ok
+test handwritten_numbers_have_unique_centered_ink_and_open_rings ... ok
+test drawings_are_visible_premultiplied_and_respect_alpha ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests jieping_desktop
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests jieping_editor
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests jieping_ink
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.08s
+PASS 2x drag selection, 12 tools, 14 layers, 3 live opacity groups, editable text and numbers, move/undo/redo, UI-free 2240x1056 crop
+    Finished `release` profile [optimized] target(s) in 0.08s
+NSH light — 17 controls and host sync OK
+NSH dark — 17 controls and host sync OK
+    Checking png v0.18.1
+    Checking tiny-skia v0.12.0
+    Checking jieping-ink v2.0.0 (crates/ink)
+    Checking jieping-editor v2.0.0 (crates/editor)
+    Checking jieping-desktop v2.0.0 (crates/desktop)
+    Finished `release` profile [optimized] target(s) in 1.72s
