@@ -131,6 +131,7 @@ export!(
         marker
     })
 );
+export!(jp_smoothing(e, percent: i32), e.set_smoothing(percent));
 export!(jp_selection(e, bounds: *mut f32) -> i32, 0, {
     let Some((kind, rect, _, _)) = e.selection() else {
         return 0;

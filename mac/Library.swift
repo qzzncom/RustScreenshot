@@ -67,7 +67,7 @@ final class ClipLibrary: NSObject {
                     ClipImage.warn(error)
                 } else {
                     // A background capture must not leave a modal over the next selection.
-                    NSLog("%@", L("截屏pro 2.0 截图历史写入失败 %@", error.localizedDescription))
+                    NSLog("%@", L("截屏pro 截图历史写入失败 %@", error.localizedDescription))
                 }
             }
         }
@@ -117,7 +117,7 @@ private enum ClipImage {
     static func confirm(_ question: String, button: String) -> Bool {
         let alert = NSAlert()
         alert.messageText = question
-        alert.informativeText = L("仅删除截屏pro 2.0 的本机历史副本，已另存的文件和当前贴图都会保留。")
+        alert.informativeText = L("仅删除截屏pro 的本机历史副本，已另存的文件和当前贴图都会保留。")
         alert.addButton(withTitle: L("取消"))
         alert.addButton(withTitle: button).hasDestructiveAction = true
         return alert.runModal() == .alertSecondButtonReturn

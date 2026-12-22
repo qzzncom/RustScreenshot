@@ -99,7 +99,7 @@ final class Canvas: NSView, NSTextFieldDelegate {
         self.values = values
         self.color = color
         super.init(frame: NSRect(origin: .zero, size: screen.size))
-        document.opacity(values)
+        document.applyInk(values)
         image = input.image
         if let selection = selected {
             region = selection.offsetBy(dx: area.minX, dy: area.minY).intersection(area)
@@ -154,7 +154,8 @@ final class Canvas: NSView, NSTextFieldDelegate {
         if y + ht > bounds.height - 10 { y = region.minY - ht - 12 }
         if y < 10 { y = bounds.height - ht - 16 }
         tools.setFrameOrigin(.init(x: round(x), y: round(y)))
-        settings.update(size: currentSize, lines: values[1], numbers: values[2], marker: values[3])
+        settings.update(
+            size: currentSize, lines: values[1], numbers: values[2], marker: values[3], smoothing: values[4])
         let sw = settings.frame.width
         let sh = settings.frame.height
         let sx = region.minX > sw + 28 ? region.minX - sw - 14 : (region.maxX + 14).clamped(14, bounds.width - sw - 14)
@@ -194,7 +195,7 @@ final class Canvas: NSView, NSTextFieldDelegate {
             jp_size(h, Float(value))
         } else {
             values[key] = value
-            document.opacity(values)
+            document.applyInk(values)
             modified?(values, color)
         }
         invalidate()

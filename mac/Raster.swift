@@ -78,7 +78,8 @@ final class Document {
         let pixels = rect.applying(.init(scaleX: scale, y: scale)).integral
         return render()?.cropping(to: pixels)
     }
-    func opacity(_ values: [Int]) {
+    func applyInk(_ values: [Int]) {
+        jp_smoothing(handle, Int32(values[4]))
         jp_opacity(handle, 1 - Float(values[1]) / 100, 1 - Float(values[2]) / 100, 1 - Float(values[3]) / 100)
     }
     var selectedRect: NSRect? {

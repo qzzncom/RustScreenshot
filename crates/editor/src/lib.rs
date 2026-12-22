@@ -92,6 +92,7 @@ pub struct Editor {
     frame: Frame,
     source: Vec<u8>,
     opacity: Opacity,
+    smoothing: u8,
     scene: Scene,
     undo: VecDeque<Scene>,
     redo: Vec<Scene>,
@@ -123,6 +124,7 @@ impl Editor {
             },
             source,
             opacity: Opacity::default(),
+            smoothing: 50,
             scene: Scene::default(),
             undo: VecDeque::new(),
             redo: Vec::new(),
@@ -168,6 +170,17 @@ impl Editor {
         }
     }
 
+    /// A document-wide preference. Never bake it into pointer samples or undo history.
+    pub fn set_smoothing(&mut self, percent: i32) {
+        let value = percent.clamp(0, 100) as u8;
+        if self.smoothing != value {
+            self.smoothing = value;
+            if let Some(first) = self.scene.layers.iter().position(|l| l.tool == Tool::Pen) {
+                self.invalidate_from(first);
+            }
+        }
+    }
+
     pub fn count(&self) -> usize {
         self.scene.layers.len()
     }
@@ -181,7 +194,7 @@ impl Editor {
         let layer = self.scene.layers.get(self.index()?)?;
         Some((
             layer.tool,
-            layer.bounds(self.frame.scale),
+            layer.bounds(self.frame.scale, self.smoothing),
             layer.rgb,
             layer.size,
         ))
@@ -196,7 +209,7 @@ impl Editor {
         self.scene
             .layers
             .iter()
-            .rposition(|l| l.hit(p, self.frame.scale, slop))
+            .rposition(|l| l.hit(p, self.frame.scale, slop, self.smoothing))
     }
 
     pub fn begin(&mut self, tool: Tool, p: Pt, color: u32, size: f32) {
@@ -536,8 +549,13 @@ impl Editor {
         }
         let done = self.cached_layers.unwrap_or(0);
         for layer in &self.scene.layers[done..prefix] {
-            self.frame
-                .draw(&mut self.cache, &self.source, layer, self.opacity);
+            self.frame.draw(
+                &mut self.cache,
+                &self.source,
+                layer,
+                self.opacity,
+                self.smoothing,
+            );
         }
         self.cached_layers = Some(prefix);
         if prefix == self.count() {
@@ -545,8 +563,13 @@ impl Editor {
         }
         self.preview.clone_from(&self.cache);
         for layer in &self.scene.layers[prefix..] {
-            self.frame
-                .draw(&mut self.preview, &self.source, layer, self.opacity);
+            self.frame.draw(
+                &mut self.preview,
+                &self.source,
+                layer,
+                self.opacity,
+                self.smoothing,
+            );
         }
         self.preview_ready = true;
         &self.preview

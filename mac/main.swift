@@ -1,6 +1,6 @@
 import AppKit
+import Carbon.HIToolbox
 import ScreenCaptureKit
-import ServiceManagement
 import UniformTypeIdentifiers
 import Vision
 
@@ -17,6 +17,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWi
     let preferences = ExtraPreferences()
     let about = AboutController()
     private var language = AppLanguage.current
+    private static let consoleRequest = Notification.Name("local.JiePingPro.Next.showConsole")
     var console: NSWindow?
     var status: NSStatusItem?
     var capture: CapturePanel?
@@ -28,15 +29,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWi
     let library = ClipLibrary()
     lazy var hotKey = HotKey { [weak self] in self?.command(1) }
     var ink: [Int] {
-        get {
-            (defaults.array(forKey: "ink") as? [Int]).flatMap { a in
-                guard a.count == 4, (1...32).contains(a[0]), a.dropFirst().allSatisfy({ (0...100).contains($0) }) else {
-                    return nil
-                }
-                return a
-            } ?? [2, 0, 0, 46]
-        }
-        set { defaults.set(newValue, forKey: "ink") }
+        get { InkSettings.load(from: defaults) }
+        set { InkSettings.save(newValue, to: defaults) }
     }
     var currentRGB: UInt32 {
         get { (defaults.object(forKey: "rgb") as? NSNumber)?.uint32Value ?? 0x747DA5 }
@@ -80,27 +74,53 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWi
                 $0.processIdentifier != ProcessInfo.processInfo.processIdentifier
             })
         {
-            if let url = other.bundleURL { NSWorkspace.shared.open(url) }
+            if cli?.command == "config" {
+                DistributedNotificationCenter.default().postNotificationName(
+                    Self.consoleRequest, object: nil, userInfo: nil, deliverImmediately: true)
+            } else if arguments.first != "--jp-quiet", let url = other.bundleURL {
+                NSWorkspace.shared.open(url)
+            }
             exit(0)
         }
+        DistributedNotificationCenter.default().addObserver(
+            self, selector: #selector(displayConsole), name: Self.consoleRequest, object: nil)
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        status?.button?.image = NSImage(systemSymbolName: "viewfinder.circle", accessibilityDescription: L("截屏pro 2.0"))
-        status?.button?.toolTip = L("截屏pro 2.0")
+        status?.button?.image = NSImage(systemSymbolName: "viewfinder.circle", accessibilityDescription: L("截屏pro"))
+        status?.button?.toolTip = L("截屏pro")
         statusMenu.delegate = self
         status?.menu = statusMenu
-        let wanted = defaults.integer(forKey: "hotkey")
+        let wanted = defaults.object(forKey: "hotkey") as? Int ?? 4
         if !hotKey.set(wanted) { alert(L("区域截图快捷键已被占用"), L("请在控制台选择其他组合键。")) }
-        if arguments.first != "--jp-quiet"
-            && (SMAppService.mainApp.status != .enabled || !allowed || !defaults.bool(forKey: "introduced")
-                || cli?.command == "config")
+        // A login launch should only register the menu item and shortcut. A
+        // manual launch still captures when the login option is enabled.
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        let login =
+            event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+            || event?.paramDescriptor(forKeyword: keyAELaunchedAsLogInItem) != nil
+        switch Self.launchAction(
+            config: cli?.command == "config", background: login || arguments.first == "--jp-quiet", permission: allowed)
         {
-            defaults.set(true, forKey: "introduced")
-            showConsole()
+        case .region: command(1)
+        case .console: showConsole()
+        case .idle: break
         }
     }
+
+    enum LaunchAction { case idle, region, console }
+    static func launchAction(config: Bool, background: Bool, permission: Bool) -> LaunchAction {
+        if config { return .console }
+        if background { return .idle }
+        return permission ? .region : .console
+    }
+
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-        if capture == nil { showConsole() }
-        return true
+        guard capture == nil, !busy, NSApp.modalWindow == nil, !isCLI else { return false }
+        if allowed { command(1) } else { showConsole() }
+        return false
+    }
+    @objc private func displayConsole() {
+        guard capture == nil, !busy else { return }
+        showConsole()
     }
     func applicationWillTerminate(_ notification: Notification) {
         console?.contentView = nil
@@ -114,9 +134,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWi
         let bar = NSMenu()
         let app = NSMenu()
         bar.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = app
-        app.addItem(withTitle: L("关于截屏pro 2.0"), action: #selector(openAbout), keyEquivalent: "").target = self
+        app.addItem(withTitle: L("关于截屏pro"), action: #selector(openAbout), keyEquivalent: "").target = self
+        app.addItem(withTitle: L("截屏pro   ·   控制台"), action: #selector(displayConsole), keyEquivalent: ",").target =
+            self
         app.addItem(.separator())
-        app.addItem(withTitle: L("退出截屏pro 2.0"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        app.addItem(withTitle: L("退出截屏pro"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let edit = NSMenu(title: L("编辑"))
         bar.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = edit
         for (title, key, method) in [
@@ -136,7 +158,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWi
             m.tag = tag
             m.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
         }
-        item(L("截屏pro 2.0   ·   控制台"), 0, "viewfinder.circle")
+        item(L("截屏pro   ·   控制台"), 0, "viewfinder.circle")
         menu.addItem(.separator())
         item(L("截取区域        %@", HotKey.names[hotKey.active]), 1, "viewfinder")
         item(L("通过系统选择窗口或屏幕…"), 46, "macwindow")
@@ -157,7 +179,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWi
         item(L("截图历史"), 6, "clock")
         item(L("收起全部贴图"), 44, "pin.slash")
         menu.addItem(.separator())
-        item(L("关于截屏pro 2.0"), 47, "info.circle")
+        item(L("关于截屏pro"), 47, "info.circle")
         let group = menu.addItem(withTitle: L("语言"), action: nil, keyEquivalent: "")
         group.image = NSImage(systemSymbolName: "globe", accessibilityDescription: nil)
         let choices = NSMenu()
@@ -172,7 +194,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWi
         item(L("键盘与鼠标操作"), 45, "keyboard")
         if !allowed { item(L("开启录屏权限…"), 7, "lock") }
         menu.addItem(.separator())
-        item(L("退出截屏pro 2.0"), 99, "power")
+        item(L("退出截屏pro"), 99, "power")
     }
     @objc func statusAction(_ item: NSMenuItem) { command(item.tag) }
     func alert(_ message: String, _ detail: String = "") {
@@ -206,8 +228,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWi
             if self.language != AppLanguage.current {
                 self.language = AppLanguage.current
                 self.makeMainMenu()
-                self.status?.button?.toolTip = L("截屏pro 2.0")
-                self.status?.button?.setAccessibilityLabel(L("截屏pro 2.0"))
+                self.status?.button?.toolTip = L("截屏pro")
+                self.status?.button?.setAccessibilityLabel(L("截屏pro"))
                 if let panel = self.console {
                     panel.contentView = nil
                     jp_shell_close()
@@ -224,19 +246,19 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWi
         let view = jp_shell_open(
             { tag, value in
                 DispatchQueue.main.async { owner.command(Int(tag), Int(value)) }
-            }, Int32(hotKey.active), Int32(pref[1]), Int32(pref[2]), Int32(pref[3]), allowed ? 1 : 0,
+            }, Int32(hotKey.active), Int32(pref[1]), Int32(pref[2]), Int32(pref[3]), Int32(pref[4]), allowed ? 1 : 0,
             Int32(AppLanguage.current))
         guard let view else {
             alert(L("无法初始化 NSH 控制台"))
             return
         }
-        panel.title = L("截屏pro 2.0")
+        panel.title = L("截屏pro")
         panel.contentView = Unmanaged<NSView>.fromOpaque(view).takeUnretainedValue()
     }
     func showConsole() {
         if console == nil {
             let panel = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 680, height: 560),
+                contentRect: NSRect(x: 0, y: 0, width: 680, height: 628),
                 styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
             panel.isReleasedWhenClosed = false
             attachConsole(to: panel)
@@ -251,7 +273,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWi
     func syncConsole() {
         guard console != nil else { return }
         let p = ink
-        jp_shell_update(Int32(hotKey.active), Int32(p[1]), Int32(p[2]), Int32(p[3]), allowed ? 1 : 0)
+        jp_shell_update(Int32(hotKey.active), Int32(p[1]), Int32(p[2]), Int32(p[3]), Int32(p[4]), allowed ? 1 : 0)
     }
     func command(_ id: Int, _ value: Int = 0) {
         if capture != nil && id == 1 { return }
@@ -292,17 +314,6 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWi
         case 7: requestAccess()
         case 8: preferences.show()
         case 10:
-            if value == 4 && hotKey.active != 4 {
-                let confirm = NSAlert()
-                confirm.messageText = L("使用单独的 F7？")
-                confirm.informativeText = L("旧版截屏pro 也使用 F7。请先退出旧版再切换，或保留 ⌥ F7 让两个版本并行使用。")
-                confirm.addButton(withTitle: L("保留当前组合键"))
-                confirm.addButton(withTitle: L("使用 F7"))
-                guard confirm.runModal() == .alertSecondButtonReturn else {
-                    syncConsole()
-                    return
-                }
-            }
             if hotKey.set(value) {
                 defaults.set(value, forKey: "hotkey")
             } else {
@@ -311,14 +322,15 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWi
             syncConsole()
         case 11...13: ink[id - 10] = min(100, max(0, value))
         case 14:
-            ink = [ink[0], 0, 0, 46]
+            ink = [ink[0]] + InkSettings.initial.dropFirst()
             syncConsole()
+        case 15: ink[4] = min(100, max(0, value))
         case 44: library.closeAllPins()
         case 45:
             alert(
                 L("默认快捷键与鼠标操作"),
                 L(
-                    "拖动框选，单击选择窗口，⌘A 全屏。选择工具下拖动可移动选区或标注。按住 ⌥ 重新框选，方向键微调，⇧ 加方向键缩放选区。\n\nP 手账笔　D 直线　A 箭头　R 矩形　C 椭圆\nM 荧光笔　N 编号　T 文字　S 移动　E 橡皮\nF 遮挡　B 马赛克　U 模糊　G 从画面取色\n\n移动工具下双击文字或编号即可修改。可在更多设置中自定义工具和色盘。\n右键换色，滚轮调粗细，空格调透明度。⇧ 约束角度或画正圆。Tab 隐藏工具。⌘Z 撤销，⇧⌘Z 重做。\n\n⌘C 或回车复制　⌘S 保存　⌘P 贴图　Esc 退出"
+                    "拖动框选，单击选择窗口，⌘A 全屏。选择工具下拖动可移动选区或标注。按住 ⌥ 重新框选，方向键微调，⇧ 加方向键缩放选区。\n\nP 手账笔　D 直线　A 箭头　R 矩形　C 椭圆\nM 荧光笔　N 编号　T 文字　S 移动　E 橡皮\nF 遮挡　B 马赛克　U 模糊　G 从画面取色\n\n移动工具下双击文字或编号即可修改。可在更多设置中自定义工具和色盘。\n右键换色，滚轮调粗细，空格调透明度和铅笔平滑度。⇧ 约束角度或画正圆。Tab 隐藏工具。⌘Z 撤销，⇧⌘Z 重做。\n\n⌘C 或回车复制　⌘S 保存　⌘P 贴图　Esc 退出"
                 ))
         case 46: chooseCapture()
         case 47: about.show()

@@ -75,7 +75,14 @@ impl Frame {
         luma < 120 * count
     }
 
-    pub fn draw(self, out: &mut [u8], source: &[u8], layer: &Layer, opacity: Opacity) {
+    pub fn draw(
+        self,
+        out: &mut [u8],
+        source: &[u8],
+        layer: &Layer,
+        opacity: Opacity,
+        smoothing: u8,
+    ) {
         use Tool::*;
         if !layer.drawable() {
             return;
@@ -91,7 +98,7 @@ impl Frame {
         }
         match layer.tool {
             Mosaic | Blur | Text => {
-                let Some(rect) = self.clip(layer.bounds(self.scale)) else {
+                let Some(rect) = self.clip(layer.bounds(self.scale, smoothing)) else {
                     return;
                 };
                 match layer.tool {
@@ -107,7 +114,7 @@ impl Frame {
                 }
             }
             _ => {
-                jieping_ink::draw(
+                jieping_ink::draw_with_smoothing(
                     out,
                     self.w as u32,
                     self.h as u32,
@@ -119,6 +126,7 @@ impl Frame {
                     alpha,
                     layer.number,
                     self.dark(source, layer),
+                    smoothing,
                 );
             }
         }

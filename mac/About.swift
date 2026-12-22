@@ -18,7 +18,7 @@ final class AboutController: NSObject {
         if panel == nil { window.center() }
         panel = window
         window.isReleasedWhenClosed = false
-        window.title = L("关于截屏pro 2.0")
+        window.title = L("关于截屏pro")
         window.titlebarAppearsTransparent = true
         let page = NSVisualEffectView(frame: frame)
         page.material = .windowBackground
@@ -41,7 +41,7 @@ final class AboutController: NSObject {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.0.0"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
         label("RustScreenshot", y: 206, font: .systemFont(ofSize: 24, weight: .bold))
-        let caption = AppLanguage.current == 2 ? "" : L("截屏pro 2.0") + "   ·   "
+        let caption = AppLanguage.current == 2 ? "" : L("截屏pro") + "   ·   "
         label(
             caption + L("版本 %@（%@）", version, build), y: 185, font: .systemFont(ofSize: 12), color: .secondaryLabelColor
         )

@@ -2,11 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>CFBundleIdentifier</key><string>local.JiePingPro.Next</string>
-<key>CFBundleName</key><string>RustScreenshot 2.0</string>
-<key>CFBundleDisplayName</key><string>RustScreenshot 2.0</string>
+<key>CFBundleName</key><string>截屏pro</string>
+<key>CFBundleDisplayName</key><string>截屏pro</string>
 <key>CFBundleExecutable</key><string>JiePingPro2</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
-<key>CFBundleVersion</key><string>20005</string>
+<key>CFBundleVersion</key><string>20007</string>
 <key>CFBundleShortVersionString</key><string>2.0.0</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>

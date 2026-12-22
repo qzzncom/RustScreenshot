@@ -783,6 +783,7 @@ name = "jieping-desktop"
 version = "2.0.0"
 dependencies = [
  "jieping-editor",
+ "jieping-ink",
  "nsh-base",
  "nsh-core",
  "nsh-platform-macos",

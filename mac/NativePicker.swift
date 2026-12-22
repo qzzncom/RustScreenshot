@@ -74,7 +74,7 @@ extension AppController {
     func choosePermission() {
         let box = NSAlert()
         box.messageText = L("选择本次截图方式")
-        box.informativeText = L("可以通过 macOS 选择一个窗口或屏幕来标注。要使用一键框选、全屏和延时截图，请为截屏pro 2.0 开启录屏权限。")
+        box.informativeText = L("可以通过 macOS 选择一个窗口或屏幕来标注。要使用一键框选、全屏和延时截图，请为截屏pro 开启录屏权限。")
         box.addButton(withTitle: L("用系统选择器"))
         box.addButton(withTitle: L("开启录屏权限…"))
         box.addButton(withTitle: L("取消"))

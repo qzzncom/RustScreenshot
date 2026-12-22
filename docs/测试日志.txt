@@ -1,41 +1,44 @@
-PASS 281 keys in Simplified Chinese, Traditional Chinese and English
+PASS 279 keys in Simplified Chinese, Traditional Chinese and English
    Compiling jieping-ink v2.0.0 (crates/ink)
    Compiling jieping-editor v2.0.0 (crates/editor)
    Compiling jieping-desktop v2.0.0 (crates/desktop)
-    Finished `release` profile [optimized] target(s) in 15.51s
-     Running unittests src/lib.rs (target/release/build/jieping-desktop/61dfee7cfedeec15/out/jieping_desktop-61dfee7cfedeec15)
+    Finished `release` profile [optimized] target(s) in 15.83s
+     Running unittests src/lib.rs (target/release/build/jieping-desktop/232b745923753257/out/jieping_desktop-232b745923753257)
 
 running 3 tests
 test console::tests::english ... ok
 test console::tests::simplified ... ok
 test console::tests::traditional ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
      Running unittests src/lib.rs (target/release/build/jieping-editor/25c492a2fbc727ac/out/jieping_editor-25c492a2fbc727ac)
 
-running 19 tests
-test tests::circle_picker_ignores_leaders_and_does_not_select ... ok
-test tests::curved_arrow_selection_follows_the_actual_ink ... ok
-test tests::image_and_region_validation ... ok
+running 22 tests
 test tests::ffi_null_and_layer_lifecycle ... ok
+test tests::image_and_region_validation ... ok
+test tests::circle_picker_ignores_leaders_and_does_not_select ... ok
 test tests::label_validation_and_mask_only_compatibility ... ok
+test tests::curved_arrow_selection_follows_the_actual_ink ... ok
 test tests::manual_number_start_survives_cancel_undo_and_redo ... ok
 test tests::editable_labels_roundtrip_utf8_and_replace_in_place ... ok
-test tests::blur_and_mosaic_clip_to_bounds_without_leaking_alpha ... ok
 test tests::number_edits_follow_chronology_across_reordering ... ok
+test tests::blur_and_mosaic_clip_to_bounds_without_leaking_alpha ... ok
 test tests::pencil_selection_follows_smoothed_path_after_moving_and_undo ... ok
 test tests::preview_cache_commit_cancel_and_z_order ... ok
 test tests::eraser_interpolates_and_groups_the_whole_gesture ... ok
-test tests::text_uses_alpha_at_display_scale_and_updates_color_size ... ok
-test tests::independent_opacity_keeps_redactions_opaque ... ok
 test tests::numbered_steps_undo_redo_branch_and_clear ... ok
+test tests::independent_opacity_keeps_redactions_opaque ... ok
 test tests::selected_number_is_editable_with_undo_and_continuation ... ok
 test tests::retina_crop_and_png_match_visible_composite ... ok
+test tests::smoothing_refreshes_selection_move_eraser_and_restored_layers ... ok
+test tests::text_uses_alpha_at_display_scale_and_updates_color_size ... ok
+test tests::smoothing_does_not_change_non_pencil_tools ... ok
 test tests::retina_blur_handles_partial_tiles_and_preserves_border ... ok
+test tests::smoothing_is_global_clamped_lossless_and_live_during_drag ... ok
 test tests::cached_render_matches_replay_through_mixed_edits ... ok
 
-test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 
      Running unittests src/lib.rs (target/release/build/jieping-ink/264c1cb2e6029997/out/jieping_ink-264c1cb2e6029997)
 
@@ -47,14 +50,14 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 9 tests
 test cover_rounds_out_to_device_pixels_even_when_all_ink_is_clear ... ok
-test matte_black_marker_stays_visible_on_charcoal ... ok
-test arrow_hit_testing_follows_the_visible_curve ... ok
-test highlighter_preserves_black_or_white_type ... ok
 test muted_ink_lifts_on_dark_screens ... ok
+test highlighter_preserves_black_or_white_type ... ok
+test arrow_hit_testing_follows_the_visible_curve ... ok
+test matte_black_marker_stays_visible_on_charcoal ... ok
 test number_leader_starts_at_ring_and_ends_at_cursor ... ok
 test offscreen_clipping_empty_input_and_duplicate_samples_are_safe ... ok
-test drawings_are_visible_premultiplied_and_respect_alpha ... ok
 test handwritten_numbers_have_unique_centered_ink_and_open_rings ... ok
+test drawings_are_visible_premultiplied_and_respect_alpha ... ok
 
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -63,10 +66,21 @@ test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 4 tests
 test follows_every_tip_including_duplicate_and_subpixel_events ... ok
 test small_closed_loops_keep_their_shape ... ok
-test reduces_tremor_at_different_pointer_speeds ... ok
 test deliberate_turn_does_not_get_cut_off ... ok
+test reduces_tremor_at_different_pointer_speeds ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/smoothing_levels.rs (target/release/build/jieping-ink/33377c56522f5268/out/smoothing_levels-33377c56522f5268)
+
+running 5 tests
+test off_means_raw_input_and_all_levels_preserve_endpoints ... ok
+test strong_smoothing_keeps_small_loops_open_and_checkmarks_sharp ... ok
+test maximum_cancels_teeth_and_slow_wobble_across_event_rates ... ok
+test stronger_setting_filters_more_without_large_steps ... ok
+test midpoint_matches_default_and_only_the_pencil_changes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
    Doc-tests jieping_desktop
 
@@ -86,21 +100,26 @@ running 0 tests
 
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-    Finished `release` profile [optimized] target(s) in 0.07s
+   Compiling jieping-ink v2.0.0 (crates/ink)
+   Compiling jieping-editor v2.0.0 (crates/editor)
+   Compiling jieping-desktop v2.0.0 (crates/desktop)
+    Finished `release` profile [optimized] target(s) in 1.46s
 PASS language selection, regional variants, placeholder order, About link
+PASS startup behavior, previous width and transparency, remembered smoothing and invalid preference fallback
 PASS manual start, increment, click to edit, decrement, auto-advance, undo and redo
+PASS native slider 0/50/100, pencil-only redraw, exact restoration, second canvas remembers 73 percent
 PASS 2x drag selection, 12 tools, 14 layers, 3 live opacity groups, editable text and numbers, move/undo/redo, UI-free 2240x1056 crop
     Finished `release` profile [optimized] target(s) in 0.08s
-NSH zh-Hans light — 17 controls and host sync OK
-NSH zh-Hant light — 17 controls and host sync OK
-NSH en light — 17 controls and host sync OK
-NSH zh-Hans dark — 17 controls and host sync OK
-NSH zh-Hant dark — 17 controls and host sync OK
-NSH en dark — 17 controls and host sync OK
+NSH zh-Hans light — 18 controls, host sync and both smoothing end stops OK
+NSH zh-Hant light — 18 controls, host sync and both smoothing end stops OK
+NSH en light — 18 controls, host sync and both smoothing end stops OK
+NSH zh-Hans dark — 18 controls, host sync and both smoothing end stops OK
+NSH zh-Hant dark — 18 controls, host sync and both smoothing end stops OK
+NSH en dark — 18 controls, host sync and both smoothing end stops OK
     Checking jieping-ink v2.0.0 (crates/ink)
     Checking jieping-editor v2.0.0 (crates/editor)
     Checking jieping-desktop v2.0.0 (crates/desktop)
-    Finished `release` profile [optimized] target(s) in 0.62s
+    Finished `release` profile [optimized] target(s) in 0.67s
     Finished `release` profile [optimized] target(s) in 0.02s
      Running tests/smoothing.rs (target/release/build/jieping-ink/615bfa997600e5e2/out/smoothing-615bfa997600e5e2)
 
@@ -127,4 +146,8 @@ test reduces_tremor_at_different_pointer_speeds ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-Top line RMS, 576 columns at 2x: 0.515 -> 0.224 pt (56.6% less)
+Row 0: dense 0.684, sparse 2.420, low frequency 2.711 pt RMS
+Row 1: dense 0.573, sparse 2.327, low frequency 2.545 pt RMS
+Row 2: dense 0.033, sparse 0.383, low frequency 0.691 pt RMS
+Row 0: dense 0.573, sparse 2.337, low frequency 2.366 pt RMS
+Row 1: dense 0.033, sparse 0.383, low frequency 0.691 pt RMS

@@ -7,7 +7,7 @@ mod digits;
 mod pencil;
 mod strokes;
 
-pub use pencil::smooth_path;
+pub use pencil::{smooth_path, smooth_path_with_smoothing};
 pub use strokes::arrow_body;
 use strokes::{arrow, ellipse, freehand, highlight, line, rectangle};
 use tiny_skia::{BlendMode, FillRule, Paint, PathBuilder, PixmapMut, Point, Rect, Transform};
@@ -55,6 +55,28 @@ pub fn draw(
     number: u32,
     dark: bool,
 ) {
+    draw_with_smoothing(
+        pixels, width, height, scale, kind, points, color, size, opacity, number, dark, 50,
+    );
+}
+
+/// As [draw], with a pencil smoothing percentage. Zero preserves raw samples,
+/// 50 is the default, and 100 is strongest. Other tools are unaffected.
+#[allow(clippy::too_many_arguments)]
+pub fn draw_with_smoothing(
+    pixels: &mut [u8],
+    width: u32,
+    height: u32,
+    scale: f32,
+    kind: i32,
+    points: &[(f32, f32)],
+    color: u32,
+    size: f32,
+    opacity: f32,
+    number: u32,
+    dark: bool,
+    smoothing: u8,
+) {
     if !(1..=8).contains(&kind)
         || !(0.0..=256.0).contains(&scale)
         || scale == 0.0
@@ -90,7 +112,7 @@ pub fn draw(
     }
     let mut outline = PathBuilder::new();
     match kind {
-        1 => freehand(&mut outline, points, size),
+        1 => freehand(&mut outline, points, size, smoothing),
         2 => line(&mut outline, a, b, size),
         3 => arrow(&mut outline, a, b, size),
         4 => rectangle(&mut outline, a, b, size),

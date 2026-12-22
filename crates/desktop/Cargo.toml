@@ -8,6 +8,7 @@ publish = false
 crate-type = ["staticlib", "rlib"]
 
 [dependencies]
+jieping-ink = { path = "../ink" }
 jieping-editor = { path = "../editor" }
 nsh-core = "=0.10.1"
 nsh-base = { version = "=0.10.1", default-features = false }

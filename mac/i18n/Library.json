@@ -1,9 +1,9 @@
 {
   "要清空截图历史吗？": ["要清空截圖記錄嗎？", "Clear screenshot history?"],
   "清空历史": ["清空記錄", "Clear History"],
-  "截屏pro 2.0 截图历史写入失败 %@": ["截圖pro 2.0 無法寫入截圖記錄 %@", "RustScreenshot 2.0 could not update screenshot history. %@"],
+  "截屏pro 截图历史写入失败 %@": ["截圖pro 無法寫入截圖記錄 %@", "RustScreenshot could not update screenshot history. %@"],
   "截屏pro %@.png": ["截圖pro %@.png", "RustScreenshot %@.png"],
-  "仅删除截屏pro 2.0 的本机历史副本，已另存的文件和当前贴图都会保留。": ["只會刪除截圖pro 2.0 在這部 Mac 上的記錄副本。另存的檔案和目前的貼圖都會保留。", "This removes only local copies from RustScreenshot 2.0 history. Saved files and pinned screenshots will remain."],
+  "仅删除截屏pro 的本机历史副本，已另存的文件和当前贴图都会保留。": ["只會刪除截圖pro 在這部 Mac 上的記錄副本。另存的檔案和目前的貼圖都會保留。", "This removes only local copies from RustScreenshot history. Saved files and pinned screenshots will remain."],
   "取消": ["取消", "Cancel"],
   "截屏pro 贴图": ["截圖pro 貼圖", "RustScreenshot Pin"],
   "不透明度 %@": ["不透明度 %@", "Opacity %@"],

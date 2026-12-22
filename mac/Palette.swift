@@ -102,11 +102,11 @@ final class InkInspector: NSView {
     private let change: (Int, Int) -> Void
     private var sliders = [NSSlider]()
     private var readouts = [NSTextField]()
-    private static let defaults = [2, 0, 0, 46]
+    private static let defaults = InkSettings.initial
 
     init(change: @escaping (Int, Int) -> Void) {
         self.change = change
-        let labels = [L("粗细"), L("线条"), L("编号"), L("荧光笔")]
+        let labels = [L("粗细"), L("线条"), L("编号"), L("荧光笔"), L("铅笔平滑度")]
         let footer = L("空格收起    ·    滚轮调粗细    ·    右键换色")
         let transparency = L("透明度")
         let range = L("0% 不透明     100% 全透明")
@@ -121,7 +121,7 @@ final class InkInspector: NSView {
         let panelWidth = max(
             232 + labelWidth, width(footer, 11) + 32,
             headingWidth + width(range, 11) + 48, width(title, 15, .semibold) + resetWidth + 44)
-        super.init(frame: NSRect(x: 0, y: 0, width: panelWidth, height: 264))
+        super.init(frame: NSRect(x: 0, y: 0, width: panelWidth, height: 298))
         let face = InkSurface.make(in: self, frame: bounds, radius: 22)
         face.label(
             title, NSRect(x: 18, y: 15, width: panelWidth - resetWidth - 44, height: 23), weight: .semibold, size: 15)
@@ -133,20 +133,21 @@ final class InkInspector: NSView {
         reset.contentTintColor = .white
         reset.frame = NSRect(x: panelWidth - resetWidth - 13, y: 11, width: resetWidth, height: 27)
         face.addSubview(reset)
-        face.separator(y: 80)
-        face.label(transparency, NSRect(x: 18, y: 93, width: headingWidth, height: 20), weight: .semibold, size: 13)
+        face.separator(y: 114)
+        face.label(transparency, NSRect(x: 18, y: 127, width: headingWidth, height: 20), weight: .semibold, size: 13)
         face.label(
-            range, NSRect(x: headingWidth + 30, y: 95, width: panelWidth - headingWidth - 48, height: 18),
+            range, NSRect(x: headingWidth + 30, y: 129, width: panelWidth - headingWidth - 48, height: 18),
             size: 11, alpha: 0.76, alignment: .right)
 
-        let starts: [CGFloat] = [46, 121, 155, 189]
+        let starts: [CGFloat] = [46, 155, 189, 223, 80]
         for (id, y) in starts.enumerated() {
             face.label(labels[id], NSRect(x: 18, y: y + 2, width: labelWidth, height: 20), weight: .medium, size: 13)
             let slider = NSSlider(
                 value: Double(Self.defaults[id]), minValue: id == 0 ? 1 : 0,
                 maxValue: id == 0 ? 32 : 100, target: self, action: #selector(slide(_:)))
             slider.tag = id
-            slider.setAccessibilityLabel(id == 0 ? labels[id] : L("%@透明度", labels[id]))
+            slider.setAccessibilityLabel((1...3).contains(id) ? L("%@透明度", labels[id]) : labels[id])
+            if id == 4 { slider.toolTip = L("0% 保留原始笔迹，数值越高越平滑") }
             slider.isContinuous = true
             slider.refusesFirstResponder = true
             slider.focusRingType = .none
@@ -159,16 +160,16 @@ final class InkInspector: NSView {
             readouts.append(value)
             refresh(id)
         }
-        face.separator(y: 224)
+        face.separator(y: 258)
         face.label(
-            footer, NSRect(x: 8, y: 236, width: panelWidth - 16, height: 18),
+            footer, NSRect(x: 8, y: 270, width: panelWidth - 16, height: 18),
             size: 11, alpha: 0.78, alignment: .center)
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
 
-    func update(size: Int, lines: Int, numbers: Int, marker: Int) {
-        for (i, value) in [size, lines, numbers, marker].enumerated() {
+    func update(size: Int, lines: Int, numbers: Int, marker: Int, smoothing: Int) {
+        for (i, value) in [size, lines, numbers, marker, smoothing].enumerated() {
             if sliders[i].integerValue != value { sliders[i].integerValue = value }
             refresh(i)
         }

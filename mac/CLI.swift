@@ -2,8 +2,7 @@ import AppKit
 import ImageIO
 import UniformTypeIdentifiers
 
-/// Arguments describe one invocation. No automation of, or communication
-/// with, an already running copy of the menu bar app is required.
+/// Capture commands run independently. Config can focus a running console.
 struct CaptureCLI {
     let command: String
     private(set) var region: CGRect?
@@ -61,7 +60,7 @@ struct CaptureCLI {
                 exit(0)
             }
             guard invocation.command != "config" else {
-                throw Failure(L("请在「截屏pro 2.0」控制台中调整设置。"))
+                throw Failure(L("请在「截屏pro」控制台中调整设置。"))
             }
             switch key {
             case "-p", "--path":
@@ -84,7 +83,7 @@ struct CaptureCLI {
             case "--last-region":
                 guard inline == nil else { throw Failure(L("选项 --last-region 不接受参数。")) }
                 guard let value = UserDefaults.standard.string(forKey: "lastRegion") else {
-                    throw Failure(L("请先用截屏pro 2.0 框选并完成一次截图。"))
+                    throw Failure(L("请先用截屏pro 框选并完成一次截图。"))
                 }
                 let last = NSRectFromString(value)
                 guard !last.isEmpty, !last.isInfinite, !last.isNull,
@@ -192,7 +191,7 @@ struct CaptureCLI {
 
     private static var help: String {
         [
-            L("截屏pro 2.0 · Mac 命令行"), "",
+            L("截屏pro · Mac 命令行"), "",
             "jp2 gui      " + L("框选截图并使用标注工具"),
             "jp2 full     " + L("截取整个屏幕"),
             "jp2 screen   " + L("截取指定显示器，默认使用光标所在屏幕"),
@@ -200,7 +199,7 @@ struct CaptureCLI {
             "-n, --number 0            " + L("显示器编号，从 0 开始"),
             "-d, --delay 3000          " + L("延时毫秒数"),
             "    --region 640x360+20+80  " + L("预设选区，左上角为原点，单位为逻辑点"),
-            "    --last-region         " + L("使用 2.0 上次完成截图的选区"),
+            "    --last-region         " + L("使用上次完成截图的选区"),
             "-s, --accept-on-select    " + L("选区确定后立即输出"),
             "-p, --path PATH           " + L("已有文件夹或新文件名，可用 PNG、JPEG、HEIC、TIFF"),
             "-c, --clipboard           " + L("复制到剪贴板"),

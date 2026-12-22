@@ -87,8 +87,8 @@ fn ribbon(out: &mut PathBuilder, path: &[P], width: f32, taper: bool) {
     out.push_circle(path[n - 1].x, path[n - 1].y, last_r);
 }
 
-pub(super) fn freehand(out: &mut PathBuilder, points: &[(f32, f32)], size: f32) {
-    let pts = crate::pencil::centerline(points);
+pub(super) fn freehand(out: &mut PathBuilder, points: &[(f32, f32)], size: f32, smoothing: u8) {
+    let pts = crate::pencil::centerline(points, smoothing);
     ribbon(out, &pts, size, true);
 }
 

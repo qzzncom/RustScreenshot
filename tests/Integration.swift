@@ -12,10 +12,28 @@ extension AppController {
             precondition(AppLanguage.resolve(2, preferred: ["en-GB"]) == 1)
             precondition(AppLanguage.resolve(3, preferred: ["zh-Hans"]) == 2)
             precondition(
-                AppLanguage.text("版本 %@（%@）", language: 2, arguments: ["2.0.0", "20005"]) == "Version 2.0.0 (20005)")
+                AppLanguage.text("版本 %@（%@）", language: 2, arguments: ["2.0.0", "20007"]) == "Version 2.0.0 (20007)")
             precondition(AboutController.website.absoluteString == "https://qzzn.com/tools")
             print("PASS language selection, regional variants, placeholder order, About link")
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            precondition(Self.launchAction(config: false, background: false, permission: true) == .region)
+            precondition(Self.launchAction(config: false, background: false, permission: false) == .console)
+            precondition(Self.launchAction(config: false, background: true, permission: true) == .idle)
+            precondition(Self.launchAction(config: true, background: false, permission: true) == .console)
+            let domain = "local.JiePingPro.Integration." + UUID().uuidString
+            let prefs = UserDefaults(suiteName: domain)!
+            prefs.set([3, 18, 28, 36], forKey: "ink")
+            precondition(InkSettings.load(from: prefs) == [3, 18, 28, 36, 50])
+            for percent in [0, 100, 61] {
+                InkSettings.save([3, 18, 28, 36, percent], to: prefs)
+                let restored = UserDefaults(suiteName: domain)!
+                precondition(InkSettings.load(from: restored) == [3, 18, 28, 36, percent])
+            }
+            prefs.set(101, forKey: "pencilSmoothing")
+            precondition(InkSettings.load(from: prefs) == [3, 18, 28, 36, 50])
+            print(
+                "PASS startup behavior, previous width and transparency, remembered smoothing and invalid preference fallback"
+            )
             let size = CGSize(width: 1240, height: 760)
             let whole = CGRect(origin: .zero, size: size)
             let cg = Pixels.context(2480, 1520)!
@@ -45,7 +63,8 @@ extension AppController {
             NSGraphicsContext.restoreGraphicsState()
             let original = cg.makeImage()!
             let frame = Frame(image: original, rect: whole)
-            let view = try Canvas(input: frame, screen: whole, selected: nil, values: [2, 0, 0, 46], color: 0x747DA5)
+            let view = try Canvas(
+                input: frame, screen: whole, selected: nil, values: InkSettings.initial, color: 0x747DA5)
             let host = NSWindow(contentRect: whole, styleMask: .borderless, backing: .buffered, defer: false)
             host.isReleasedWhenClosed = false
             host.contentView = view
@@ -162,6 +181,49 @@ extension AppController {
             view.performTool(1)
             precondition(numbers.isHidden)
             print("PASS manual start, increment, click to edit, decrement, auto-advance, undo and redo")
+            func allSliders(_ v: NSView) -> [NSSlider] {
+                if let slider = v as? NSSlider { return [slider] }
+                return v.subviews.flatMap(allSliders)
+            }
+            let sliders = allSliders(view.settings)
+            precondition(sliders.count == 5)
+            let smooth = sliders.first { $0.tag == 4 }!
+            precondition(smooth.integerValue == 50 && smooth.isContinuous)
+            view.modified = { values, _ in InkSettings.save(values, to: prefs) }
+            func slide(_ level: Int) {
+                smooth.integerValue = level
+                precondition(smooth.sendAction(smooth.action, to: smooth.target))
+                precondition(view.values == [2, 0, 0, 46, level] && InkSettings.load(from: prefs) == view.values)
+            }
+            slide(0)
+            precondition(bytes() == numbered)
+            view.start(.init(x: 200, y: 300))
+            for n in 1...100 {
+                let t = CGFloat(n)
+                let jitter = 0.85 * sin(t * 1.62) + 0.75 * sin(t * 2.82) + 0.47 * cos(t * 0.77)
+                view.drag(.init(x: 200 + t * 2, y: 300 + jitter))
+            }
+            view.stop(.init(x: 402, y: 300))
+            let raw = bytes()
+            slide(50)
+            let mid = bytes()
+            slide(100)
+            let high = bytes()
+            precondition(mid != raw)
+            precondition(mid != high)
+            precondition(high != raw)
+            slide(0)
+            precondition(bytes() == raw)
+            slide(73)
+            let next = try Canvas(
+                input: frame, screen: whole, selected: whole,
+                values: InkSettings.load(from: UserDefaults(suiteName: domain)!), color: 0x747DA5)
+            precondition(allSliders(next.settings).first(where: { $0.tag == 4 })?.integerValue == 73)
+            next.finish()
+            prefs.removePersistentDomain(forName: domain)
+            print(
+                "PASS native slider 0/50/100, pencil-only redraw, exact restoration, second canvas remembers 73 percent"
+            )
             view.finish()
             host.contentView = nil
             host.close()

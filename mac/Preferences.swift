@@ -1,7 +1,7 @@
 import AppKit
 import ServiceManagement
 
-/// Settings use the 2.0 bundle's own defaults domain. The login item is
+/// Settings use the app's own defaults domain. The login item is
 /// managed by macOS and is only changed from the dedicated checkbox action.
 final class ExtraPreferences: NSObject, NSTextFieldDelegate {
     var onChange: (() -> Void)?

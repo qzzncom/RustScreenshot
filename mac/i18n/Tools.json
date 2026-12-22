@@ -40,6 +40,8 @@
   "恢复默认": ["還原預設值", "Reset"],
   "透明度": ["透明度", "Transparency"],
   "0% 不透明     100% 全透明": ["0% 不透明     100% 全透明", "0% opaque     100% transparent"],
+  "铅笔平滑度": ["鉛筆平滑度", "Pencil smoothing"],
+  "0% 保留原始笔迹，数值越高越平滑": ["0% 保留原始筆跡，數值越高越平滑", "0% keeps the original stroke. Higher values smooth it more."],
   "粗细": ["粗細", "Width"],
   "线条": ["線條", "Strokes"],
   "编号": ["編號", "Number"],

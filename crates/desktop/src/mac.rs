@@ -24,8 +24,8 @@ fn start(main: MainThreadMarker, action: Action, language: i32) -> Rc<AppView> {
         main,
         AppOptions {
             app_id: APP_ID.into(),
-            title: format!("{} 2.0", Labels::get(language).brand),
-            size: (680, 560),
+            title: Labels::get(language).brand.into(),
+            size: (680, 628),
             ..Default::default()
         },
     );
@@ -45,6 +45,7 @@ extern "C" fn jp_shell_open(
     lines: i32,
     numbers: i32,
     marker: i32,
+    smoothing: i32,
     authorized: i32,
     language: i32,
 ) -> *mut c_void {
@@ -55,18 +56,25 @@ extern "C" fn jp_shell_open(
         let engine = slot.get_or_insert_with(|| start(main, action, language));
         Retained::as_ptr(&engine.view()).cast_mut().cast()
     });
-    jp_shell_update(hotkey, lines, numbers, marker, authorized);
+    jp_shell_update(hotkey, lines, numbers, marker, smoothing, authorized);
     ptr
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn jp_shell_update(hotkey: i32, lines: i32, numbers: i32, marker: i32, authorized: i32) {
+extern "C" fn jp_shell_update(
+    hotkey: i32,
+    lines: i32,
+    numbers: i32,
+    marker: i32,
+    smoothing: i32,
+    authorized: i32,
+) {
     CONSOLE.with_borrow(|slot| {
         if let Some(view) = slot {
             // The host inbox buffers events sent before the first layout.
             let _ = view.host().send(
                 EVENT,
-                JsonValue::from([hotkey, lines, numbers, marker, authorized]),
+                JsonValue::from([hotkey, lines, numbers, marker, smoothing, authorized]),
             );
         }
     });

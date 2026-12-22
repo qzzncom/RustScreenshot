@@ -1,6 +1,6 @@
 use std::{
     ffi::CString,
-    sync::{Arc, OnceLock},
+    sync::{Arc, Mutex, MutexGuard, OnceLock},
 };
 
 pub type Pt = (f32, f32);
@@ -69,12 +69,39 @@ impl TextMask {
     }
 }
 
+// Cache only derived geometry. History snapshots can share a layer, but the next lookup
+// must use the current slider value even if the layer was off-canvas during an edit.
+struct PencilGeometry {
+    smoothing: u8,
+    points: Vec<Pt>,
+    bounds: [f32; 4],
+}
+
+impl PencilGeometry {
+    fn new(raw: &[Pt], smoothing: u8) -> Self {
+        let points = jieping_ink::smooth_path_with_smoothing(raw, smoothing);
+        let (mut l, mut t) = raw[0];
+        let (mut r, mut b) = (l, t);
+        for &(x, y) in &points {
+            l = l.min(x);
+            t = t.min(y);
+            r = r.max(x);
+            b = b.max(y);
+        }
+        Self {
+            smoothing,
+            points,
+            bounds: [l, t, r - l, b - t],
+        }
+    }
+}
+
 #[derive(Clone)]
 pub(crate) struct Layer {
     pub tool: Tool,
     pub path: Vec<Pt>,
     // Lazy so a long eraser swipe samples the same smoothed centerline once per stroke.
-    pen_hit_path: OnceLock<Arc<[Pt]>>,
+    pen_hit_path: OnceLock<Arc<Mutex<PencilGeometry>>>,
     pub rgb: u32,
     pub size: f32,
     pub number: u32,
@@ -161,9 +188,25 @@ impl Layer {
         }
     }
 
+    fn pencil(&self, smoothing: u8) -> MutexGuard<'_, PencilGeometry> {
+        let cache = self
+            .pen_hit_path
+            .get_or_init(|| Arc::new(Mutex::new(PencilGeometry::new(&self.path, smoothing))));
+        let mut geometry = cache.lock().unwrap_or_else(|err| err.into_inner());
+        if geometry.smoothing != smoothing {
+            *geometry = PencilGeometry::new(&self.path, smoothing);
+        }
+        geometry
+    }
+
     /// Logical points. Includes the ink's visual padding, not the larger grab target.
-    pub fn bounds(&self, scale: f32) -> [f32; 4] {
+    pub fn bounds(&self, scale: f32, smoothing: u8) -> [f32; 4] {
         use Tool::*;
+        if self.tool == Pen {
+            let [x, y, w, h] = self.pencil(smoothing).bounds;
+            let r = self.size * 0.65 + 0.75;
+            return [x - r, y - r, w + 2. * r, h + 2. * r];
+        }
         let (mut left, mut top) = self.first();
         if let Some(mask) = &self.text {
             let k = mask.zoom(self.size) / scale;
@@ -212,9 +255,9 @@ impl Layer {
         ((p.0 - x) / (radius * 1.053)).hypot((p.1 - y) / (radius * 1.003)) <= 1.
     }
 
-    pub fn hit(&self, p: Pt, scale: f32, slop: f32) -> bool {
+    pub fn hit(&self, p: Pt, scale: f32, slop: f32, smoothing: u8) -> bool {
         use Tool::*;
-        let [x, y, w, h] = self.bounds(scale);
+        let [x, y, w, h] = self.bounds(scale, smoothing);
         if p.0 < x - slop || p.0 > x + w + slop || p.1 < y - slop || p.1 > y + h + slop {
             return false;
         }
@@ -223,11 +266,10 @@ impl Layer {
         let b = self.last();
         match self.tool {
             Pen => {
-                let path = self
-                    .pen_hit_path
-                    .get_or_init(|| jieping_ink::smooth_path(&self.path).into());
                 distance(p, a) <= r
-                    || path
+                    || self
+                        .pencil(smoothing)
+                        .points
                         .windows(2)
                         .any(|v| segment_distance(p, v[0], v[1]) <= r)
             }

@@ -319,7 +319,8 @@ fn cached_render_matches_replay_through_mixed_edits() {
     fn check(e: &mut Editor) {
         let mut fresh = e.source.clone();
         for layer in &e.scene.layers {
-            e.frame.draw(&mut fresh, &e.source, layer, e.opacity);
+            e.frame
+                .draw(&mut fresh, &e.source, layer, e.opacity, e.smoothing);
         }
         assert!(e.render() == fresh);
     }
@@ -613,4 +614,153 @@ fn pencil_selection_follows_smoothed_path_after_moving_and_undo() {
     for &p in &path {
         assert_eq!(e.hit(p, 0.), Some(0));
     }
+}
+
+// Deliberate high-frequency hand tremor. The straight ends keep the bounding box
+// determined by the filtered centerline rather than the first and last samples.
+fn jitter(y: f32) -> Vec<Pt> {
+    (0..161)
+        .map(|i| {
+            let dy = if !(10..151).contains(&i) {
+                0.
+            } else if i % 2 == 0 {
+                1.6
+            } else {
+                -1.6
+            };
+            (16. + i as f32 * 0.55, y + dy)
+        })
+        .collect()
+}
+
+fn begin_stroke(e: &mut Editor, points: &[Pt]) {
+    e.begin(Pen, points[0], 0x445599, 0.5);
+    for &p in &points[1..] {
+        e.drag(p);
+    }
+}
+
+#[test]
+fn smoothing_is_global_clamped_lossless_and_live_during_drag() {
+    let mut e = white();
+    let first = jitter(24.);
+    let second = jitter(66.);
+    let check = |e: &mut Editor, level: u8, inputs: &[&[Pt]]| {
+        let mut expected = e.source.clone();
+        for points in inputs {
+            jieping_ink::draw_with_smoothing(
+                &mut expected,
+                128,
+                96,
+                1.,
+                1,
+                points,
+                0x445599,
+                0.5,
+                1.,
+                0,
+                false,
+                level,
+            );
+        }
+        assert_eq!(e.smoothing, level);
+        assert!(e.render() == expected);
+    };
+    begin_stroke(&mut e, &first);
+    e.end();
+    check(&mut e, 50, &[&first]);
+    let default = e.render().to_vec();
+    unsafe {
+        ffi::jp_smoothing(&mut e, i32::MIN);
+    }
+    check(&mut e, 0, &[&first]);
+    let raw = e.render().to_vec();
+    assert!(raw != default);
+    unsafe {
+        ffi::jp_smoothing(&mut e, i32::MAX);
+    }
+    check(&mut e, 100, &[&first]);
+    assert!(e.render() != raw);
+    begin_stroke(&mut e, &second);
+    check(&mut e, 100, &[&first, &second]);
+    for level in [0, 25, 50, 75, 100, 50] {
+        e.set_smoothing(level);
+        check(&mut e, level as u8, &[&first, &second]);
+    }
+    e.end();
+    check(&mut e, 50, &[&first, &second]);
+    assert_eq!(e.undo.len(), 2);
+    assert_eq!(e.scene.layers[0].path, first);
+    assert_eq!(e.scene.layers[1].path, second);
+    e.undo();
+    assert!(e.render() == default);
+    e.set_smoothing(0);
+    assert!(e.render() == raw);
+    assert!(e.redo());
+    check(&mut e, 0, &[&first, &second]);
+}
+
+#[test]
+fn smoothing_refreshes_selection_move_eraser_and_restored_layers() {
+    let mut e = white();
+    let samples = jitter(24.);
+    let (x, _) = samples[80];
+    e.set_smoothing(0);
+    begin_stroke(&mut e, &samples);
+    e.end();
+    e.select(Some(0));
+    let raw_height = e.selection().unwrap().1[3];
+    assert_eq!(e.hit((x, 25.6), 0.), Some(0));
+    e.set_smoothing(100);
+    let smoothed_height = e.selection().unwrap().1[3];
+    assert!(smoothed_height < raw_height);
+    assert_eq!(e.hit((x, 25.6), 0.), None);
+    // Hit just beyond the smoothed stroke's grab tolerance and within the raw one's.
+    let edge = (x, 31.2);
+    mark(&mut e, Move, edge, edge, 0);
+    assert_eq!(e.index(), None);
+    e.set_smoothing(0);
+    mark(&mut e, Move, edge, (x, edge.1 + 30.), 0);
+    assert_eq!(e.index(), Some(0));
+    assert_eq!(e.hit((x, 55.6), 0.), Some(0));
+    e.set_smoothing(100);
+    assert_eq!(e.hit((x, 55.6), 0.), None);
+    e.undo();
+    assert_eq!(e.hit((x, 25.6), 0.), None);
+    assert_eq!(e.hit((x, 24.), 0.), Some(0));
+    e.redo();
+    let outside = (x, 60.2);
+    mark(&mut e, Erase, outside, outside, 0);
+    assert_eq!(e.count(), 1);
+    e.set_smoothing(0);
+    mark(&mut e, Erase, outside, outside, 0);
+    assert_eq!(e.count(), 0);
+    // Restore an old cached layer while the slider has changed off-canvas.
+    e.set_smoothing(100);
+    assert!(e.undo());
+    assert_eq!(e.hit((x, 55.6), 0.), None);
+    assert_eq!(e.hit((x, 54.), 0.), Some(0));
+    e.select(Some(0));
+    assert!((e.selection().unwrap().1[3] - smoothed_height).abs() < 0.001);
+}
+
+#[test]
+fn smoothing_does_not_change_non_pencil_tools() {
+    let mut e = white();
+    for i in 2..=10 {
+        mark(
+            &mut e,
+            Tool::try_from(i).unwrap(),
+            (12., 8. * i as f32),
+            (98., 60.),
+            0x665599,
+        );
+    }
+    let original = e.render().to_vec();
+    e.set_smoothing(100);
+    e.invalidate_from(0);
+    assert!(e.render() == original);
+    e.set_smoothing(0);
+    e.invalidate_from(0);
+    assert!(e.render() == original);
 }

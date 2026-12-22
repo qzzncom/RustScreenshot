@@ -1,3 +1,3 @@
-"CFBundleName" = "截屏pro 2.0";
-"CFBundleDisplayName" = "截屏pro 2.0";
+"CFBundleName" = "截屏pro";
+"CFBundleDisplayName" = "截屏pro";
 "NSScreenCaptureUsageDescription" = "用来截取你主动选择的屏幕内容并在本机标注。不会录制音频。";

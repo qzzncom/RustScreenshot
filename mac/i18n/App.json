@@ -3,20 +3,20 @@
     "跟隨系統",
     "Follow System"
   ],
-  "截屏pro 2.0": [
-    "截圖pro 2.0",
-    "RustScreenshot 2.0"
+  "截屏pro": [
+    "截圖pro",
+    "RustScreenshot"
   ],
-  "截屏pro 2.0   ·   控制台": [
-    "截圖pro 2.0   ·   控制台",
-    "RustScreenshot 2.0   ·   Dashboard"
+  "截屏pro   ·   控制台": [
+    "截圖pro   ·   控制台",
+    "RustScreenshot   ·   Dashboard"
   ],
-  "退出截屏pro 2.0": [
-    "結束截圖pro 2.0",
+  "退出截屏pro": [
+    "結束截圖pro",
     "Quit RustScreenshot"
   ],
-  "关于截屏pro 2.0": [
-    "關於截圖pro 2.0",
+  "关于截屏pro": [
+    "關於截圖pro",
     "About RustScreenshot"
   ],
   "版本 %@（%@）": [
@@ -159,22 +159,6 @@
     "剪貼簿中沒有圖片",
     "No image on the clipboard"
   ],
-  "使用单独的 F7？": [
-    "單獨使用 F7？",
-    "Use F7 on its own?"
-  ],
-  "旧版截屏pro 也使用 F7。请先退出旧版再切换，或保留 ⌥ F7 让两个版本并行使用。": [
-    "舊版截屏pro 也使用 F7。請先結束舊版再切換，或保留 ⌥ F7 以同時使用兩個版本。",
-    "The previous version also uses F7. Quit it before switching, or keep ⌥ F7 to use both versions together."
-  ],
-  "保留当前组合键": [
-    "保留目前的組合鍵",
-    "Keep Current Shortcut"
-  ],
-  "使用 F7": [
-    "使用 F7",
-    "Use F7"
-  ],
   "该快捷键已被占用": [
     "此快速鍵已被使用",
     "Shortcut in use"
@@ -195,8 +179,8 @@
     "選擇本次截圖方式",
     "Choose how to capture"
   ],
-  "可以通过 macOS 选择一个窗口或屏幕来标注。要使用一键框选、全屏和延时截图，请为截屏pro 2.0 开启录屏权限。": [
-    "可透過 macOS 選擇視窗或螢幕來標註。若要使用快速框選、全螢幕和延遲截圖，請允許截圖pro 2.0 錄製螢幕。",
+  "可以通过 macOS 选择一个窗口或屏幕来标注。要使用一键框选、全屏和延时截图，请为截屏pro 开启录屏权限。": [
+    "可透過 macOS 選擇視窗或螢幕來標註。若要使用快速框選、全螢幕和延遲截圖，請允許截圖pro 錄製螢幕。",
     "Choose a window or display with the macOS picker. For instant selection, full screen and timed captures, allow screen recording for RustScreenshot."
   ],
   "用系统选择器": [
@@ -411,8 +395,8 @@
     "上傳至 Imgur…",
     "Upload to Imgur…"
   ],
-  "拖动框选，单击选择窗口，⌘A 全屏。选择工具下拖动可移动选区或标注。按住 ⌥ 重新框选，方向键微调，⇧ 加方向键缩放选区。\n\nP 手账笔　D 直线　A 箭头　R 矩形　C 椭圆\nM 荧光笔　N 编号　T 文字　S 移动　E 橡皮\nF 遮挡　B 马赛克　U 模糊　G 从画面取色\n\n移动工具下双击文字或编号即可修改。可在更多设置中自定义工具和色盘。\n右键换色，滚轮调粗细，空格调透明度。⇧ 约束角度或画正圆。Tab 隐藏工具。⌘Z 撤销，⇧⌘Z 重做。\n\n⌘C 或回车复制　⌘S 保存　⌘P 贴图　Esc 退出": [
-    "拖移框選，按一下選取視窗，⌘A 全螢幕。用選取工具移動選區或標註。按住 ⌥ 重新框選，方向鍵微調，⇧ 加方向鍵調整範圍。\n\nP 手帳筆　D 直線　A 箭頭　R 矩形　C 橢圓\nM 螢光筆　N 編號　T 文字　S 移動　E 橡皮擦\nF 遮擋　B 馬賽克　U 模糊　G 取色\n\n以移動工具按兩下可編輯文字或編號。工具和色盤可在更多設定中自訂。\n按右鍵換色，滾輪調粗細，空白鍵調透明度。⇧ 限制角度或畫正圓。Tab 隱藏工具。⌘Z 還原，⇧⌘Z 重做。\n\n⌘C 或 Return 拷貝　⌘S 儲存　⌘P 貼圖　Esc 退出",
-    "Drag to select, click a window or use ⌘A for full screen. Drag with Select to move an area or annotation. Hold ⌥ to reselect. Arrow keys nudge, ⇧ and arrows resize.\n\nP Pen    D Line    A Arrow    R Rectangle    C Ellipse\nM Highlighter    N Number    T Text    S Move    E Eraser\nF Redaction    B Pixelate    U Blur    G Pick color\n\nWith Move, double-click text or a number to edit. Customize tools and colors in Settings.\nRight-click for colors, scroll for width, Space for transparency. Hold ⇧ to snap angles or draw a circle. Tab hides tools. ⌘Z undoes, ⇧⌘Z redoes.\n\n⌘C or Return to copy    ⌘S Save    ⌘P Pin    Esc Cancel"
+  "拖动框选，单击选择窗口，⌘A 全屏。选择工具下拖动可移动选区或标注。按住 ⌥ 重新框选，方向键微调，⇧ 加方向键缩放选区。\n\nP 手账笔　D 直线　A 箭头　R 矩形　C 椭圆\nM 荧光笔　N 编号　T 文字　S 移动　E 橡皮\nF 遮挡　B 马赛克　U 模糊　G 从画面取色\n\n移动工具下双击文字或编号即可修改。可在更多设置中自定义工具和色盘。\n右键换色，滚轮调粗细，空格调透明度和铅笔平滑度。⇧ 约束角度或画正圆。Tab 隐藏工具。⌘Z 撤销，⇧⌘Z 重做。\n\n⌘C 或回车复制　⌘S 保存　⌘P 贴图　Esc 退出": [
+    "拖移框選，按一下選取視窗，⌘A 全螢幕。用選取工具移動選區或標註。按住 ⌥ 重新框選，方向鍵微調，⇧ 加方向鍵調整範圍。\n\nP 手帳筆　D 直線　A 箭頭　R 矩形　C 橢圓\nM 螢光筆　N 編號　T 文字　S 移動　E 橡皮擦\nF 遮擋　B 馬賽克　U 模糊　G 取色\n\n以移動工具按兩下可編輯文字或編號。工具和色盤可在更多設定中自訂。\n按右鍵換色，滾輪調粗細，空白鍵調透明度和鉛筆平滑度。⇧ 限制角度或畫正圓。Tab 隱藏工具。⌘Z 還原，⇧⌘Z 重做。\n\n⌘C 或 Return 拷貝　⌘S 儲存　⌘P 貼圖　Esc 退出",
+    "Drag to select, click a window or use ⌘A for full screen. Drag with Select to move an area or annotation. Hold ⌥ to reselect. Arrow keys nudge, ⇧ and arrows resize.\n\nP Pen    D Line    A Arrow    R Rectangle    C Ellipse\nM Highlighter    N Number    T Text    S Move    E Eraser\nF Redaction    B Pixelate    U Blur    G Pick color\n\nWith Move, double-click text or a number to edit. Customize tools and colors in Settings.\nRight-click for colors, scroll for width, Space for transparency and pencil smoothing. Hold ⇧ to snap angles or draw a circle. Tab hides tools. ⌘Z undoes, ⇧⌘Z redoes.\n\n⌘C or Return to copy    ⌘S Save    ⌘P Pin    Esc Cancel"
   ]
 }

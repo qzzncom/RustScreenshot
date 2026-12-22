@@ -41,6 +41,8 @@ void jp_start_number(void *editor, int32_t number);
 int32_t jp_number_at(void *editor, float x, float y); // -1 when outside all circles
 // Opacity from 0 (transparent) to 1 (opaque). Affects all marks, including existing ones.
 void jp_opacity(void *editor, float lines, float numbers, float highlighter);
+// Global pencil stabilization, 0...100 (default 50). Does not discard pointer samples.
+void jp_smoothing(void *editor, int32_t percent);
 // Returns selected kind or 0. Writes x, y, width, height to a 4-float buffer if non-null.
 int32_t jp_selection(void *editor, float *bounds);
 // Layer indices are zero-based, from back to front, -1 = no selection.

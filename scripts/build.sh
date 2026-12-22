@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/env.sh
-app="$PWD/target/stage.noindex/截屏pro 2.0.app"
+app="$PWD/target/stage.noindex/截屏pro.app"
 mkdir -p "$app/Contents/"{MacOS,Resources}
 cargo build --locked --release -p jieping-desktop
 cp mac/Info.plist "$app/Contents/"

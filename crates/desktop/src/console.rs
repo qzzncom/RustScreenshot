@@ -39,7 +39,7 @@ pub fn request(data: &JsonValue) -> Option<(i32, i32)> {
     match (key.as_i64()?, value.as_i64()?) {
         (k @ (1..=8 | 14), 0) => Some((k as i32, 0)),
         (10, v @ 0..=4) => Some((10, v as i32)),
-        (k @ 11..=13, v @ 0..=100) => Some((k as i32, v as i32)),
+        (k @ (11..=13 | 15), v @ 0..=100) => Some((k as i32, v as i32)),
         _ => None,
     }
 }
@@ -48,18 +48,20 @@ pub fn request(data: &JsonValue) -> Option<(i32, i32)> {
 struct Settings {
     hotkey: Signal<usize>,
     transparency: [Signal<i32>; 3],
+    smoothing: Signal<i32>,
     access: Signal<bool>,
 }
 
 impl Settings {
     fn connect() -> Self {
         let prefs = Self {
-            hotkey: signal(0),
+            hotkey: signal(4),
             transparency: [signal(0), signal(0), signal(46)],
+            smoothing: signal(50),
             access: signal(false),
         };
         on_host_event(EVENT, move |data| {
-            if let Some([key, l, n, m, ok]) = data.as_array().map(Vec::as_slice) {
+            if let Some([key, l, n, m, smoothing, ok]) = data.as_array().map(Vec::as_slice) {
                 batch(|| {
                     prefs
                         .hotkey
@@ -68,6 +70,9 @@ impl Settings {
                         if let Some(v) = src.as_i64() {
                             state.set(v.clamp(0, 100) as i32);
                         }
+                    }
+                    if let Some(v) = smoothing.as_i64() {
+                        prefs.smoothing.set(v.clamp(0, 100) as i32);
                     }
                     prefs.access.set(ok.as_i64() == Some(1));
                 })
@@ -114,12 +119,6 @@ fn title_bar(labels: &'static Labels, access: Signal<bool>) -> impl IntoElement 
                 .text_size(px(25.))
                 .font_weight(FontWeight::BOLD)
                 .text_color(TEXT),
-        )
-        .child(
-            text("2.0")
-                .text_size(px(14.))
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_color(BLUE),
         )
         .child(view().flex_1())
         .child(
@@ -290,28 +289,107 @@ fn sample(index: usize, value: Signal<i32>) -> impl IntoElement {
     .w(px(38.))
     .h(px(24.))
 }
+fn percent_slider(name: &'static str, value: Signal<i32>, action: i32) -> impl IntoElement {
+    let range = if action == 15 {
+        "rounded-full bg-[#348d81] dark:bg-[#74dac2]"
+    } else {
+        "rounded-full bg-[#527ab5] dark:bg-[#92b4f0]"
+    };
+    slider().test_id(name).flex_1()
+        .accessibility_label(name)
+        .value(move || SliderValue::Single(value.get() as f64))
+        .track_class("h-7 justify-center cursor-pointer")
+        .indicator_class("h-1.5 rounded-full bg-[#e2e8f0] dark:bg-[#465369]")
+        .range_class(range)
+        .thumb_class("size-4 rounded-full border border-[#a9bada] bg-white shadow-sm hover:border-[#486caa] focus-visible:ring-2")
+        .on_change(move |v: &SliderValue| {
+            let n = v.start().round().clamp(0.,100.) as i32;
+            value.set(n);
+            post(action, n);
+        })
+}
+
+fn percent_label(value: Signal<i32>) -> impl IntoElement {
+    text(move || format!("{}%", value.get()))
+        .w(px(50.))
+        .text_right()
+        .text_size(px(14.))
+        .font_weight(FontWeight::MEDIUM)
+        .text_color(MUTED)
+}
+
 fn opacity(index: usize, name: &'static str, value: Signal<i32>) -> impl IntoElement {
-    view().flex_row().h(px(38.)).items_center().gap(px(14.))
+    view()
+        .flex_row()
+        .h(px(38.))
+        .items_center()
+        .gap(px(14.))
         .child(sample(index, value))
         .child(text(name).w(px(58.)).text_size(px(13.)).text_color(TEXT))
-        .child(slider().test_id(name).flex_1()
-            .accessibility_label(name)
-            .value(move || SliderValue::Single(value.get() as f64))
-            .track_class("h-7 justify-center cursor-pointer")
-            .indicator_class("h-1.5 rounded-full bg-[#e2e8f0] dark:bg-[#465369]")
-            .range_class("rounded-full bg-[#527ab5] dark:bg-[#92b4f0]")
-            .thumb_class("size-4 rounded-full border border-[#a9bada] bg-white shadow-sm hover:border-[#486caa] focus-visible:ring-2")
-            .on_change(move |v: &SliderValue| {
-                let n = v.start().round().clamp(0.,100.) as i32;
-                value.set(n);
-                post(11 + index as i32, n);
-            }))
-        .child(text(move || format!("{}%",value.get())).w(px(50.)).text_right()
-            .text_size(px(14.)).font_weight(FontWeight::MEDIUM).text_color(MUTED))
+        .child(percent_slider(name, value, 11 + index as i32))
+        .child(percent_label(value))
 }
+
+// Replay a fixed sample through the actual pencil filter so the preview
+// tracks the exact smoothing strength, independently of ink transparency.
+fn smoothing_sample(value: Signal<i32>) -> impl IntoElement {
+    let samples: Vec<_> = (0..=50)
+        .map(|i| {
+            let x = i as f32 * 2.;
+            let wobble = (x * 0.81).sin() * 2.8 + (x * 0.47).cos() * 1.3;
+            (2. + x, 13. - (x * 0.108).sin() * 6.2 + wobble)
+        })
+        .collect();
+    canvas(move || {
+        let path = jieping_ink::smooth_path_with_smoothing(&samples, value.get() as u8);
+        let mut stroke = drawing(AdaptiveColor::rgb(0x278277, 0x74dac2), 1.9)
+            .begin_path()
+            .move_to(path[0].0, path[0].1);
+        for &(x, y) in path.iter().skip(1) {
+            stroke = stroke.line_to(x, y);
+        }
+        stroke.stroke()
+    })
+    .w(px(110.))
+    .h(px(26.))
+}
+
+fn smoothing(labels: &'static Labels, value: Signal<i32>) -> impl IntoElement {
+    view()
+        .h(px(68.))
+        .pt(px(10.))
+        .child(
+            view()
+                .flex_row()
+                .items_center()
+                .gap(px(12.))
+                .child(
+                    text(labels.smoothing)
+                        .text_color(TEXT)
+                        .text_size(px(15.))
+                        .font_weight(FontWeight::SEMIBOLD),
+                )
+                .child(
+                    text(labels.smoothing_help)
+                        .text_color(MUTED)
+                        .text_size(px(12.)),
+                ),
+        )
+        .child(
+            view()
+                .flex_row()
+                .h(px(34.))
+                .items_center()
+                .gap(px(14.))
+                .child(smoothing_sample(value))
+                .child(percent_slider(labels.smoothing, value, 15))
+                .child(percent_label(value)),
+        )
+}
+
 fn settings(labels: &'static Labels, prefs: Settings) -> impl IntoElement {
     view()
-        .h(px(260.))
+        .h(px(328.))
         .bg(PAPER)
         .rounded(px(17.))
         .px(px(22.))
@@ -355,6 +433,8 @@ fn settings(labels: &'static Labels, prefs: Settings) -> impl IntoElement {
                 .text_color(MUTED)
                 .text_size(px(12.)),
         )
+        .child(view().mt(px(12.)).h(px(1.)).bg(RULE))
+        .child(smoothing(labels, prefs.smoothing))
 }
 fn hints(labels: &'static Labels) -> impl IntoElement {
     let mut row = view()
@@ -455,7 +535,7 @@ mod tests {
     }
     fn verify(language: i32, brand: &'static str) {
         let labels = Labels::get(language);
-        let mut core = Core::new(TextEngine::default(), Size::new(px(680.), px(560.)));
+        let mut core = Core::new(TextEngine::default(), Size::new(px(680.), px(628.)));
         let access = nsh_core::access::Access {
             declared: capabilities(),
             ..Default::default()
@@ -478,16 +558,20 @@ mod tests {
                 assert!(m.page.x >= px(0.) && m.page.y >= px(0.));
                 assert!(
                     m.page.x + m.frame.size.width <= px(680.)
-                        && m.page.y + m.frame.size.height <= px(560.)
+                        && m.page.y + m.frame.size.height <= px(628.)
                 );
             }
         }
-        assert_eq!(map.len(), 17);
+        assert_eq!(map.len(), 18);
+        assert!(!visible.iter().any(|s| s.contains("2.0")));
         for title in [
             brand,
             labels.grant,
             labels.shortcut,
             labels.transparency,
+            labels.smoothing,
+            labels.smoothing_help,
+            "50%",
             labels.reset,
             labels.explanation,
         ]
@@ -524,9 +608,9 @@ mod tests {
                 "{queue:?}"
             );
         }
-        core.host_event(EVENT, &JsonValue::from([1, 7, 23, 89, 1]));
+        core.host_event(EVENT, &JsonValue::from([1, 7, 23, 89, 75, 1]));
         let updated = core.commit().unwrap();
-        for title in [labels.granted, "7%", "23%", "89%"] {
+        for title in [labels.granted, "7%", "23%", "89%", "75%"] {
             assert!(
                 updated
                     .items

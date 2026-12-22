@@ -5,7 +5,7 @@ root = pathlib.Path(__file__).resolve().parents[1]
 platform = next(line.split()[-1] for line in subprocess.check_output(["rustc", "-vV"], text=True).splitlines() if line.startswith("host:"))
 graph = json.loads(subprocess.check_output(["cargo", "metadata", "--locked", "--offline", "--format-version", "1", "--filter-platform", platform], cwd=root))
 license_texts = defaultdict(list)
-manifest = ["Open-source components used by JiePingPro 2.0, including build and test dependencies.", ""]
+manifest = ["Open-source components used by RustScreenshot, including build and test dependencies.", ""]
 for package in graph["packages"]:
     if package["source"] is None:
         continue
