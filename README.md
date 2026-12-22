@@ -81,3 +81,9 @@ bash scripts/install.sh
 应用生成在 `target/stage.noindex/截屏pro.app`。签名脚本从本机登录钥匙串读取签名身份，使用 `.local/signing-id` 或环境变量 `SIGNING_ID` 指定 40 位证书指纹。新环境没有配置身份时只生成临时签名测试包。安装前先退出正在运行的截屏pro。脚本仅更新独立版应用，会核验应用标识及签名要求，备份至 `target/rollback.noindex`，并识别此前带版本号的安装路径。遇到同名的其他应用会停止。
 
 本机构建使用固定的本地自签名证书。未进行 Apple Developer ID 公证，不包含证书私钥、密码、历史图库或用户设置。依赖版本由 Cargo.lock 锁定，构建时生成 ThirdPartyNotices.txt。
+
+## 许可证
+
+RustScreenshot 采用 [MIT 许可证](LICENSE)。Copyright (c) 2026 qzzn。
+
+允许使用、修改、分发和商业使用。复制本软件或其实质性部分时，请保留完整的版权和许可声明。第三方组件遵循各自的许可证。

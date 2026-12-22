@@ -6,6 +6,7 @@ app="$PWD/target/stage.noindex/截屏pro.app"
 mkdir -p "$app/Contents/"{MacOS,Resources}
 cargo build --locked --release -p jieping-desktop
 cp mac/Info.plist "$app/Contents/"
+cp LICENSE "$app/Contents/Resources/"
 for folder in mac/i18n mac/*.lproj; do
     ditto "$folder" "$app/Contents/Resources/$(basename "$folder")"
 done

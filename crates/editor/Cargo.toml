@@ -3,6 +3,7 @@ name = "jieping-editor"
 version = "2.0.0"
 edition = "2021"
 publish = false
+license.workspace = true
 
 [dependencies]
 jieping-ink = { path = "../ink" }
