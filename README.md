@@ -1,89 +1,88 @@
-# RustScreenshot · 截屏pro
+<div align="center">
+  <img src="docs/preview/icon.png" width="100" alt="截屏pro · RustScreenshot">
+  <h1>截屏pro · RustScreenshot</h1>
+  <p><strong>把截图变成一页手账。</strong><br>Turn a screenshot into a journal page.</p>
+  <p>macOS 14+　·　Apple Silicon　·　Rust + Swift　·　<a href="LICENSE">MIT</a></p>
+  <p><a href="#start">快速上手 · Quick start</a>　/　<a href="#build">构建 · Build</a>　/　<a href="docs/CLI.md">CLI</a>　/　<a href="https://qzzn.com/tools">qzzn ↗</a></p>
+</div>
 
-由 [qzzn](https://qzzn.com/tools) 开发的 Apple Silicon Mac 独立截图与标注工具。英文名为 RustScreenshot，简体中文名为「截屏pro」，繁体中文名为「截圖pro」。应用标识为 `local.JiePingPro.Next`。项目没有依赖原截图项目、Qt、原仓库代码或旧版资源。各模块以功能需求为依据重新实现，复用的是用户指定的颜色、粗细和使用习惯。
+![读书笔记示例，浅色和深色背景上的手写圈号、荧光笔、箭头和圈线 · Reading notes on light and dark backgrounds](docs/preview/笔记标注.png)
 
-## 界面语言和关于
+圈出关键词，用箭头串起思路，再写下自己的理解。截屏pro 会根据底色调整笔触亮度，白天的讲义和深夜的代码都能标得清楚。
 
-- 默认跟随系统。打开「更多设置 → 界面语言」或菜单栏取景框图标的「语言」，可选简体中文、繁體中文和 English。未适配的系统语言使用英文。选择仅影响本应用，系统授权对话框、文件选择器和 Finder 名称由 macOS 控制。
-- 在「更多设置」右上角点「关于…」，或从菜单栏选择「关于截屏pro」。可查看版本、开发者 **qzzn**、[网站](https://qzzn.com/tools) 和开源组件许可。点击网站才会调用默认浏览器。
-- **English**  Open **Settings → Language** and select **Follow System**, **简体中文**, **繁體中文** or **English**. Choose **About…** to see the developer, website and license notices.
-- **繁體中文**  可在「更多設定 → 介面語言」選擇「跟隨系統」、簡體中文、繁體中文或英文。按「關於…」查看開發者、網站及授權條款。
+Circle a keyword, connect ideas with arrows, then add a note in your own words. Strokes adapt to the background so they stay legible on a white handout or in a dark code editor.
 
-## 使用
+## 手账工具箱 · Journal tools
 
-- 从「应用程序」或聚焦搜索打开「截屏pro」，直接进入区域框选。已经在菜单栏运行时，再次打开同样会进入框选。按 Esc 取消截图，应用继续在菜单栏运行。点击取景框图标，选择「截屏pro · 控制台」可打开设置。
-- 默认用 **F7** 截图，键盘将功能键用作媒体键时可同时按 Fn。若已手动选择其他快捷键，更新会沿用你的选择。
-- 点击「截取区域」后拖动框选，点一下选窗口。拖动八个手柄改选区，按住 ⌥ 重新框选。选区边缘拖动时按住 Control 保持比例，Shift 从中心对称缩放。方向键按像素微调，Shift 加方向键改变大小，Option 提高步幅。
-- 单屏全屏、3 秒延迟可直接从控制台进入。5 秒和 10 秒、指定屏幕、复制所有屏幕、上次选区、系统窗口选择器等位于菜单栏。跨屏时默认在鼠标所在屏幕框选。全屏截图先进入标注界面。
-- 如果尚未开通录屏权限，可以先打开图片、导入剪贴板，或者通过系统选择器指定一个窗口或屏幕。「开启录屏权限」只针对新应用。应用只抓取静态画面，不采集音频。
+![手写数字 1 到 999、手绘形状与半透明色带 · Hand-drawn numbers, shapes and translucent highlights](docs/preview/手账笔触.png)
 
-## 标注
+| 工具 · Tool | 简体中文 | English |
+| --- | --- | --- |
+| <kbd>N</kbd> 圈号 · Numbers | 输入 12，按回车，连点三下写出 12、13、14。拖动可带出指向线。 | Type 12, press Return and click three times for 12, 13, 14. Drag to add a leader line. |
+| <kbd>P</kbd> 手账笔 · Pencil | 保留手写起伏，或调高平滑度，画出流畅的长线。 | Keep the natural wobble of your handwriting or smooth out long curves. |
+| <kbd>M</kbd> 荧光笔 · Marker | 右键打开色盘，左边是马卡龙，右边是莫兰迪。16 个色位都能自定义。 | Right-click for macaron pastels on the left and muted Morandi tones on the right. Customize all 16 swatches. |
+| <kbd>S</kbd> 选择 · Select | 双击圈号或文字就能修改。编号可选 1–999，改前面的编号不会打乱后面的顺序。 | Double-click a number or text to edit it. Pick any number from 1 to 999 without renumbering later steps. |
 
-| 操作 | 默认按键 |
-| --- | --- |
-| 移动选区、选择和移动标注，双击编辑文字或编号 | S |
-| 手账笔、直线、箭头 | P、D、A |
-| 矩形、椭圆、荧光笔 | R、C、M |
-| 手写圈号，按住拖动可添加指向线 | N |
-| 实心遮挡、马赛克、模糊 | F、B、U |
-| 文字、按对象擦除、画面取色 | T、E、G |
-| 改颜色、粗细、透明度与铅笔平滑度 | 右键、滚轮、空格 |
-| 撤销、重做、删除所选标注 | ⌘Z、⇧⌘Z、Delete |
-| 全选画面、隐藏工具栏 | ⌘A、Tab |
-| 复制、保存、快速保存、钉在屏幕 | ⌘C 或回车、⌘S、⇧⌘S、⌘P |
-| 用其他应用打开、取消 | ⌘O、Esc |
+### 同一笔，三种手感 · One stroke, three settings
 
-### 圈号和手账笔
+![相同输入轨迹，从上到下依次为 0%、50%、100% 平滑 · Identical input at 0%, 50% and 100% smoothing](docs/preview/铅笔平滑度.png)
 
-- 按 **N** 切到手写编号。工具栏旁的「下一个编号」支持 **1 到 999**，直接敲数字后回车即可指定起点，也可点 **−**、**＋** 或复位箭头。比如输入 12 后点三次空白处，会依次写出 12、13、14。
-- 保持编号工具，单击已有圆圈，输入框变成「当前编号」。输入数字再按回车，或点加减按钮微调。按 **S** 后双击圆圈也能原位修改。**⌘Z** 可以撤销已画圈号的修改。按 **N** 可回到「下一个编号」。
-- 改最后画的圈号会让下一个编号跟着顺延，改前面的圈号不会给其他圈号重新排序。允许重复，达到 999 后不再递增。保存后的图片已合并，需在本次标注结束前改号。
-- 按 **P** 使用手账笔（铅笔）。框选后按 **空格**，拖动「铅笔平滑度」可实时预览当前截图中所有手绘笔迹的变化。控制台也能修改同一个数值，退出重开后保留。直线、箭头、荧光笔和手写圈号不受影响。
-- **0%** 保留原始轨迹，**50%** 与上个版本的平滑效果一致，也是默认值，**100%** 平滑最强。下图三行使用相同的输入点。
+框选后按 <kbd>Space</kbd>，拖动「铅笔平滑度」。从上到下分别是原始轨迹、默认值和最强平滑。画过的铅笔线也会实时变化，下次打开沿用上次设置。
 
-![铅笔平滑度 0%、50%、100%](docs/preview/铅笔平滑度.png)
+Press <kbd>Space</kbd> after selecting an area and adjust **Pencil Smoothing**. The rows show raw input, the default and maximum smoothing. Existing pencil strokes update live, and the app remembers your setting.
 
-### 配色、保存和分享
+<a id="start"></a>
 
-- 右键色盘左侧为马卡龙，右侧为莫兰迪。顶部可选择任意颜色。「更多设置 → 工具与色盘」可重新指定 13 个工具的字母键，更改 16 个色位或隐藏工具。设置从下一次打开编辑器起生效。
-- 线条、圈号、荧光笔三组透明度影响当前画布已有和后续标注。0% 完全不透明，100% 完全透明。默认粗细为 2，默认色为灰蓝。深色背景下会调整笔触亮度。需要遮住隐私信息时使用实心遮挡，它不随透明度变化。
-- 工具栏的「…」可选择图层、调整顺序、快速保存、选择其他应用、系统分享、调用 Apple Vision 识别文字或手动上传。
-- 贴图可拖动，滚轮缩放，Option 加滚轮调整透明度，双击复位。右键提供另存和继续标注等操作。
-- 保存、历史和贴图导出的图片会合并图层。再打开图片时可添加新的标注。文字与圈号可在当前编辑会话内修改。
-- 本地历史与登录启动默认关闭。快速保存默认位置为图片文件夹。历史上限可选 10、20、50 或 100 张，保存在 `~/Library/Application Support/local.JiePingPro.Next/History`。删除历史不会删除单独保存的文件。
-- Imgur 是可选的第三方图片分享服务。客户端 ID 是使用上传接口的应用编号，日常使用留空即可。只有主动选择上传并再次确认，图片才会发送至 Imgur，持有链接的人可以查看。不要填密码或密钥。
-- [命令行使用说明](docs/CLI.md) 和 [验证记录](docs/验证记录.md)
+## 从截图到分享 · Quick start
 
-## 工程结构
+<p align="center">
+  <img src="docs/preview/深色控制台.png" width="48%" alt="深色模式下的中文控制台">
+  <img src="docs/preview/英文控制台.png" width="48%" alt="English control panel in light mode">
+</p>
 
-| 目录 | 内容 |
-| --- | --- |
-| crates/ink | Rust 手写数字、笔触曲线与深浅底适配，使用 tiny-skia 光栅化 |
-| crates/editor | Rust 编辑模型、图层、128 步历史、像素处理、渲染缓存、PNG 导出及 C 接口 |
-| crates/desktop | [NSH](https://github.com/longbridge/nsh) 0.10.1 的纯 Rust 控制台和 macOS AppView 嵌入层 |
-| mac | Swift、AppKit、ScreenCaptureKit、Core Graphics、Vision、菜单栏、快捷键、编辑窗口及贴图历史 |
-| art | 由 Swift 绘制的独立应用图标 |
-| tests | 使用合成图片的 Mac 集成检查 |
+| | 简体中文 | English |
+| --- | --- | --- |
+| **01** | 启动应用或按 <kbd>F7</kbd>。拖动框选，单击选窗口。 | Launch the app or press <kbd>F7</kbd>. Drag for a region or click a window. |
+| **02** | 滚轮调粗细，空格打开设置。线条、编号、荧光笔的透明度可分别调节，0% 为完全不透明。 | Scroll to change width. Press Space to adjust transparency separately for lines, numbers and markers. At 0% the ink is opaque. |
+| **03** | <kbd>⌘ C</kbd> 复制，<kbd>⌘ S</kbd> 保存，<kbd>⌘ P</kbd> 贴在桌面。导出前记得检查编号，保存后图层会合并。 | <kbd>⌘ C</kbd> copies, <kbd>⌘ S</kbd> saves and <kbd>⌘ P</kbd> pins the image above other windows. Check your numbers before exporting a flattened image. |
 
-最低部署目标为 macOS 14。macOS 26 及以上使用 NSGlassEffectView，较早版本使用 NSVisualEffectView。只交付当前 Mac 端，Windows 和 Linux 的平台入口尚未开发。
+**更多用法 · More ways to work**
 
-## 构建和复测
+- **取图 · Capture**　延时截图、指定显示器、复用上次选区，也可打开图片或从剪贴板导入。<br>
+  Set a timer, choose a display, reuse the last region, open a file or paste from the clipboard.
+- **提取文字 · OCR**　在「…」菜单中使用 Apple Vision 识别文字。分享前按 <kbd>F</kbd> 实心遮挡敏感内容。<br>
+  Open the **…** menu to recognize text with Apple Vision. Press <kbd>F</kbd> to cover sensitive details with an opaque block before sharing.
+- **语言 · Language**　默认跟随系统，可切换简体中文、繁體中文或英文。<br>
+  Follow the system language or choose Simplified Chinese, Traditional Chinese or English in Settings.
 
-使用 Xcode Command Line Tools、macOS 26 或更新 SDK、Python 3 和稳定版 Rust。此仓库的本地开发环境放在被忽略的 `.local` 目录，干净副本也可使用 PATH 中的 cargo 和 rustc。
+> **权限与隐私 · Permissions & privacy**<br>
+> 首次截屏按 macOS 提示授权。应用只截取静态画面，不采集音频。无需授权也可以先导入图片试画。本地历史默认关闭，只有手动选择并确认上传才会发送图片到 Imgur。<br>
+> Allow screen capture when macOS prompts you, or open an image to try the tools without permission. The app captures still images only, with no audio. Local history is off by default. Imgur uploads require an explicit action and confirmation.
+
+<a id="build"></a>
+
+## 从源码构建 · Build from source
+
+当前支持 Apple Silicon Mac，最低运行系统为 macOS 14。构建需要 Xcode 命令行工具、macOS 26 或更新的 SDK、稳定版 Rust 和 Python 3。
+
+The app runs on Apple Silicon Macs with macOS 14 or later. Building requires Xcode Command Line Tools, the macOS 26 SDK or newer, stable Rust and Python 3.
 
 ```sh
+git clone https://github.com/qzzncom/RustScreenshot.git
+cd RustScreenshot
 source scripts/env.sh
-bash scripts/test.sh
 bash scripts/build.sh
-bash scripts/install.sh
+open "target/stage.noindex/截屏pro.app"
 ```
 
-应用生成在 `target/stage.noindex/截屏pro.app`。签名脚本从本机登录钥匙串读取签名身份，使用 `.local/signing-id` 或环境变量 `SIGNING_ID` 指定 40 位证书指纹。新环境没有配置身份时只生成临时签名测试包。安装前先退出正在运行的截屏pro。脚本仅更新独立版应用，会核验应用标识及签名要求，备份至 `target/rollback.noindex`，并识别此前带版本号的安装路径。遇到同名的其他应用会停止。
+默认使用临时签名。退出应用后可运行 `bash scripts/install.sh` 安装到「应用程序」。<br>
+A fresh checkout uses ad hoc signing. Quit the app before running `bash scripts/install.sh` to install it in Applications.
 
-本机构建使用固定的本地自签名证书。未进行 Apple Developer ID 公证，不包含证书私钥、密码、历史图库或用户设置。依赖版本由 Cargo.lock 锁定，构建时生成 ThirdPartyNotices.txt。
+Rust 负责笔触与图层，NSH 构建控制台，Swift 通过 AppKit 和 ScreenCaptureKit 接入 macOS。<br>
+Rust handles ink and layers. NSH powers the control panel. Swift integrates AppKit and ScreenCaptureKit.
 
-## 许可证
+[完整中文指南](docs/Guide.md) · [命令行示例 · CLI examples](docs/CLI.md) · [验证记录 · Test notes](docs/验证记录.md)
 
-RustScreenshot 采用 [MIT 许可证](LICENSE)。Copyright (c) 2026 qzzn。
+---
 
-允许使用、修改、分发和商业使用。复制本软件或其实质性部分时，请保留完整的版权和许可声明。第三方组件遵循各自的许可证。
+[MIT](LICENSE)　·　Copyright © 2026 [qzzn](https://qzzn.com/tools)
