@@ -27,10 +27,10 @@ enum Pixels {
     static func export(_ image: CGImage, to url: URL, type: UTType = .png) throws {
         let data = NSMutableData()
         guard let dest = CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil) else {
-            throw Failure("无法使用此图片格式")
+            throw Failure(L("无法使用此图片格式"))
         }
         CGImageDestinationAddImage(dest, image, nil)
-        guard CGImageDestinationFinalize(dest) else { throw Failure("无法生成图片") }
+        guard CGImageDestinationFinalize(dest) else { throw Failure(L("无法生成图片")) }
         try (data as Data).write(to: url, options: .atomic)
     }
     static func copy(_ image: CGImage) {
@@ -58,7 +58,7 @@ final class Document {
         guard scale > 0, let cg = Pixels.rgba(image), let data = cg.data,
             let handle = jp_new(data.assumingMemoryBound(to: UInt8.self), UInt32(width), UInt32(height), Float(scale))
         else {
-            throw Failure("图片过大或无法载入，请选择 7000 万像素以内的图片。")
+            throw Failure(L("图片过大或无法载入，请选择 7000 万像素以内的图片。"))
         }
         self.handle = handle
     }
@@ -125,7 +125,7 @@ struct Frame {
         for target in screens {
             guard let id = target.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? UInt32,
                 let d = content.displays.first(where: { $0.displayID == id })
-            else { throw Failure("显示器已更改，请重新截图。") }
+            else { throw Failure(L("显示器已更改，请重新截图。")) }
             let filter = SCContentFilter(display: d, excludingWindows: [])
             let cfg = SCStreamConfiguration()
             cfg.width = Int((target.frame.width * target.backingScaleFactor).rounded())
@@ -136,19 +136,19 @@ struct Frame {
             let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: cfg)
             frames.append(Frame(image: image, rect: target.frame))
         }
-        guard let first = frames.first else { throw Failure("找不到可用显示器") }
+        guard let first = frames.first else { throw Failure(L("找不到可用显示器")) }
         if frames.count == 1 { return first }
         let area = frames.reduce(CGRect.null) { $0.union($1.rect) }
         let scale = frames.map(\.scale).max() ?? 1
         guard let ctx = Pixels.context(Int(area.width * scale), Int(area.height * scale)) else {
-            throw Failure("所有屏幕合并后过大，请改用单屏截图。")
+            throw Failure(L("所有屏幕合并后过大，请改用单屏截图。"))
         }
         ctx.scaleBy(x: scale, y: scale)
         ctx.translateBy(x: -area.minX, y: -area.minY)
         ctx.setFillColor(gray: 0, alpha: 1)
         ctx.fill(area)
         for frame in frames { ctx.draw(frame.image, in: frame.rect) }
-        guard let composite = ctx.makeImage() else { throw Failure("合并多屏截图失败") }
+        guard let composite = ctx.makeImage() else { throw Failure(L("合并多屏截图失败")) }
         return Frame(image: composite, rect: area)
     }
 }

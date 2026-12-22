@@ -88,43 +88,7 @@ fn ribbon(out: &mut PathBuilder, path: &[P], width: f32, taper: bool) {
 }
 
 pub(super) fn freehand(out: &mut PathBuilder, points: &[(f32, f32)], size: f32) {
-    let mut clean = Vec::with_capacity(points.len());
-    let mut last = None;
-    for &(x, y) in points {
-        let p = xy(x, y);
-        if last.is_some_and(|q| p.distance(q) < 0.12) {
-            continue;
-        }
-        clean.push(p);
-        last = Some(p);
-    }
-    if clean.len() < 2 {
-        return ribbon(out, &clean, size, false);
-    }
-    if clean.len() == 2 {
-        return line(out, clean[0], clean[1], size);
-    }
-    // Interpolating samples directly gives jagged corners on a trackpad.
-    // Join the midpoints with quadratic curves using raw points as controls.
-    let mut pts = vec![clean[0]];
-    let mut start = clean[0];
-    for i in 1..clean.len() {
-        let mid = clean[i];
-        let end = if i + 1 == clean.len() {
-            mid
-        } else {
-            mul(mid + clean[i + 1], 0.5)
-        };
-        let n = steps(start.distance(mid) + mid.distance(end)).min(32);
-        for j in 1..=n {
-            let t = j as f32 / n as f32;
-            let p = mul(start, (1. - t).powi(2)) + mul(mid, 2. * t * (1. - t)) + mul(end, t * t);
-            if p.distance(*pts.last().unwrap()) > 0.02 {
-                pts.push(p);
-            }
-        }
-        start = end;
-    }
+    let pts = crate::pencil::centerline(points);
     ribbon(out, &pts, size, true);
 }
 

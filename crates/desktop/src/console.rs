@@ -1,5 +1,6 @@
 //! NSH renders the same controller on desktop backends. The shell emits
 //! actions and listens for committed preferences from the platform.
+use super::strings::Labels;
 use nsh_base::{SliderValue, button, slider};
 use nsh_core::{
     JsonValue,
@@ -19,7 +20,6 @@ const HOVER: AdaptiveColor = AdaptiveColor::rgb(0xe5ecf7, 0x363f50);
 const RULE: AdaptiveColor = AdaptiveColor::rgb(0xdde5ef, 0x404a5a);
 const PRIMARY: AdaptiveColor = AdaptiveColor::rgb(0x4469a7, 0x40679f);
 const WHITE: AdaptiveColor = AdaptiveColor::rgb(0xffffff, 0xffffff);
-const KEYS: [&str; 5] = ["⌥ F7", "⌃ ⇧ 4", "⌥ ⇧ A", "关闭", "F7"];
 
 // The NSH component needs no file, clipboard or network grants. All
 // outward calls go through one explicitly granted, validated host method.
@@ -103,14 +103,14 @@ fn glyph(path: &'static str, side: f32, color: AdaptiveColor) -> impl IntoElemen
     .size(px(side))
 }
 
-fn title_bar(access: Signal<bool>) -> impl IntoElement {
+fn title_bar(labels: &'static Labels, access: Signal<bool>) -> impl IntoElement {
     view()
         .h(px(38.))
         .flex_row()
         .items_center()
         .gap(px(9.))
         .child(
-            text("截屏pro")
+            text(labels.brand)
                 .text_size(px(25.))
                 .font_weight(FontWeight::BOLD)
                 .text_color(TEXT),
@@ -144,9 +144,9 @@ fn title_bar(access: Signal<bool>) -> impl IntoElement {
                 .child(
                     text(move || {
                         if access.get() {
-                            "已允许录屏"
+                            labels.granted
                         } else {
-                            "开启录屏权限"
+                            labels.grant
                         }
                     })
                     .text_color(MUTED)
@@ -167,7 +167,7 @@ fn title_bar(access: Signal<bool>) -> impl IntoElement {
                 .hover(|s| s.bg(HOVER))
                 .on_press(|| post(8, 0))
                 .child(glyph(OPTIONS, 16., BLUE))
-                .child(text("更多设置").text_size(px(13.)).text_color(TEXT)),
+                .child(text(labels.settings).text_size(px(13.)).text_color(TEXT)),
         )
 }
 
@@ -218,7 +218,7 @@ fn secondary(code: i32, title: &'static str, path: &'static str) -> impl IntoEle
         .child(glyph(path, 18., MUTED))
         .child(text(title).text_size(px(14.)).text_color(TEXT))
 }
-fn shortcuts(hotkey: Signal<usize>) -> impl IntoElement {
+fn shortcuts(labels: &'static Labels, hotkey: Signal<usize>) -> impl IntoElement {
     let mut options = view()
         .p(px(3.))
         .bg(BG)
@@ -226,7 +226,7 @@ fn shortcuts(hotkey: Signal<usize>) -> impl IntoElement {
         .flex_row()
         .gap(px(3.));
     for idx in [0usize, 1, 2, 4, 3] {
-        let name = KEYS[idx];
+        let name = labels.keys()[idx];
         let selected = move || hotkey.get() == idx;
         options = options.child(
             button()
@@ -265,7 +265,7 @@ fn shortcuts(hotkey: Signal<usize>) -> impl IntoElement {
         .items_center()
         .justify_between()
         .child(
-            text("区域截图快捷键")
+            text(labels.shortcut)
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_size(px(15.))
                 .text_color(TEXT),
@@ -293,7 +293,7 @@ fn sample(index: usize, value: Signal<i32>) -> impl IntoElement {
 fn opacity(index: usize, name: &'static str, value: Signal<i32>) -> impl IntoElement {
     view().flex_row().h(px(38.)).items_center().gap(px(14.))
         .child(sample(index, value))
-        .child(text(name).w(px(58.)).text_size(px(14.)).text_color(TEXT))
+        .child(text(name).w(px(58.)).text_size(px(13.)).text_color(TEXT))
         .child(slider().test_id(name).flex_1()
             .accessibility_label(name)
             .value(move || SliderValue::Single(value.get() as f64))
@@ -309,13 +309,13 @@ fn opacity(index: usize, name: &'static str, value: Signal<i32>) -> impl IntoEle
         .child(text(move || format!("{}%",value.get())).w(px(50.)).text_right()
             .text_size(px(14.)).font_weight(FontWeight::MEDIUM).text_color(MUTED))
 }
-fn settings(prefs: Settings) -> impl IntoElement {
+fn settings(labels: &'static Labels, prefs: Settings) -> impl IntoElement {
     view()
         .h(px(260.))
         .bg(PAPER)
         .rounded(px(17.))
         .px(px(22.))
-        .child(shortcuts(prefs.hotkey))
+        .child(shortcuts(labels, prefs.hotkey))
         .child(view().h(px(1.)).bg(RULE))
         .child(
             view()
@@ -324,7 +324,7 @@ fn settings(prefs: Settings) -> impl IntoElement {
                 .items_center()
                 .gap(px(12.))
                 .child(
-                    text("标注透明度")
+                    text(labels.transparency)
                         .text_color(TEXT)
                         .text_size(px(15.))
                         .font_weight(FontWeight::SEMIBOLD),
@@ -343,33 +343,26 @@ fn settings(prefs: Settings) -> impl IntoElement {
                         .test_id("reset")
                         .on_press(|| post(14, 0))
                         .child(glyph(RESET, 14., BLUE))
-                        .child(text("恢复默认").text_size(px(13.)).text_color(BLUE)),
+                        .child(text(labels.reset).text_size(px(13.)).text_color(BLUE)),
                 ),
         )
-        .child(opacity(0, "线条", prefs.transparency[0]))
-        .child(opacity(1, "编号", prefs.transparency[1]))
-        .child(opacity(2, "荧光笔", prefs.transparency[2]))
+        .child(opacity(0, labels.tools[0], prefs.transparency[0]))
+        .child(opacity(1, labels.tools[1], prefs.transparency[1]))
+        .child(opacity(2, labels.tools[2], prefs.transparency[2]))
         .child(
-            text("0% 完全不透明，100% 完全透明")
+            text(labels.explanation)
                 .mt(px(4.))
                 .text_color(MUTED)
                 .text_size(px(12.)),
         )
 }
-fn hints() -> impl IntoElement {
+fn hints(labels: &'static Labels) -> impl IntoElement {
     let mut row = view()
         .flex_row()
         .h(px(36.))
         .items_center()
         .justify_between();
-    for (key, description) in [
-        ("空格", "标注设置"),
-        ("滚轮", "粗细"),
-        ("右键", "换色"),
-        ("⌘ C", "复制"),
-        ("⌘ S", "保存"),
-        ("Esc", "取消"),
-    ] {
+    for (key, description) in labels.hints {
         row = row.child(
             view()
                 .flex_row()
@@ -397,8 +390,19 @@ fn hints() -> impl IntoElement {
     row
 }
 
+#[derive(Clone, PartialEq, Props)]
+pub struct ConsoleProps {
+    pub language: i32,
+}
+
+pub fn root(language: i32) -> nsh_core::element::Root {
+    nsh_core::element::Root::new::<Console>(move || ConsoleProps { language })
+        .capabilities(capabilities())
+}
+
 #[component]
-pub fn Console() -> impl IntoElement {
+pub fn Console(props: ConsoleProps) -> impl IntoElement {
+    let labels = Labels::get(props.language);
     let prefs = Settings::connect();
     view()
         .flex_1()
@@ -406,31 +410,31 @@ pub fn Console() -> impl IntoElement {
         .px(px(24.))
         .py(px(19.))
         .justify_between()
-        .child(title_bar(prefs.access))
+        .child(title_bar(labels, prefs.access))
         .child(
             view()
                 .flex_row()
                 .gap(px(11.))
-                .child(capture(1, "截取区域", SELECT))
-                .child(capture(2, "全屏截图", DISPLAY))
-                .child(capture(3, "延迟 3 秒", TIMER)),
+                .child(capture(1, labels.region, SELECT))
+                .child(capture(2, labels.screen, DISPLAY))
+                .child(capture(3, labels.timer, TIMER)),
         )
         .child(
             view()
                 .flex_row()
                 .gap(px(11.))
-                .child(secondary(4, "打开图片", PHOTO))
-                .child(secondary(5, "从剪贴板导入", CLIPBOARD))
-                .child(secondary(6, "截图历史", CLOCK)),
+                .child(secondary(4, labels.open, PHOTO))
+                .child(secondary(5, labels.paste, CLIPBOARD))
+                .child(secondary(6, labels.history, CLOCK)),
         )
-        .child(settings(prefs))
-        .child(hints())
+        .child(settings(labels, prefs))
+        .child(hints(labels))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use nsh_core::{Core, MountItem, element::Root, host_channel::HostRequest};
+    use nsh_core::{Core, MountItem, host_channel::HostRequest};
 
     #[cfg(target_os = "macos")]
     type TextEngine = nsh_platform_macos::CoreTextEngine;
@@ -438,24 +442,39 @@ mod tests {
     type TextEngine = nsh_core::ApproxTextEngine;
 
     #[test]
-    fn console_mounts_and_sends_real_actions() {
+    fn simplified() {
+        verify(0, "截屏pro");
+    }
+    #[test]
+    fn traditional() {
+        verify(1, "截圖pro");
+    }
+    #[test]
+    fn english() {
+        verify(2, "RustScreenshot");
+    }
+    fn verify(language: i32, brand: &'static str) {
+        let labels = Labels::get(language);
         let mut core = Core::new(TextEngine::default(), Size::new(px(680.), px(560.)));
         let access = nsh_core::access::Access {
             declared: capabilities(),
             ..Default::default()
         };
         core.set_access(access.into());
-        core.mount_root(&Root::of::<Console>().capabilities(capabilities()));
+        core.mount_root(&root(language));
         let first = core.commit().expect("console must paint");
         let mut map = std::collections::BTreeMap::new();
+        let mut visible = std::collections::BTreeSet::new();
         for item in &first.items {
             if let MountItem::ViewProps { id, props } = item
                 && let Some(name) = props.test_id.as_deref()
             {
                 map.insert(name, *id);
             }
-            if let MountItem::Text { id, .. } = item {
+            if let MountItem::Text { id, text, .. } = item {
+                visible.insert(text.text.as_str());
                 let m = core.measure(*id).expect("text must be visible");
+                assert!(m.frame.size.height <= px(32.), "text wrapped {}", text.text);
                 assert!(m.page.x >= px(0.) && m.page.y >= px(0.));
                 assert!(
                     m.page.x + m.frame.size.width <= px(680.)
@@ -463,21 +482,36 @@ mod tests {
                 );
             }
         }
+        assert_eq!(map.len(), 17);
+        for title in [
+            brand,
+            labels.grant,
+            labels.shortcut,
+            labels.transparency,
+            labels.reset,
+            labels.explanation,
+        ]
+        .into_iter()
+        .chain(labels.tools)
+        .chain(labels.hints.into_iter().flat_map(|(a, b)| [a, b]))
+        {
+            assert!(visible.contains(title), "missing {title}");
+        }
         for (name, expected) in [
-            ("截取区域", (1, 0)),
-            ("全屏截图", (2, 0)),
-            ("延迟 3 秒", (3, 0)),
-            ("打开图片", (4, 0)),
-            ("从剪贴板导入", (5, 0)),
-            ("截图历史", (6, 0)),
+            (labels.region, (1, 0)),
+            (labels.screen, (2, 0)),
+            (labels.timer, (3, 0)),
+            (labels.open, (4, 0)),
+            (labels.paste, (5, 0)),
+            (labels.history, (6, 0)),
             ("access", (7, 0)),
             ("preferences", (8, 0)),
             ("reset", (14, 0)),
-            (KEYS[1], (10, 1)),
-            (KEYS[2], (10, 2)),
-            (KEYS[3], (10, 3)),
-            (KEYS[4], (10, 4)),
-            (KEYS[0], (10, 0)),
+            (labels.keys()[1], (10, 1)),
+            (labels.keys()[2], (10, 2)),
+            (labels.keys()[3], (10, 3)),
+            (labels.keys()[4], (10, 4)),
+            (labels.keys()[0], (10, 0)),
         ] {
             let id = map[name];
             assert!(core.component_event(id, EventKind::Press, &EventPayload::None));
@@ -492,7 +526,7 @@ mod tests {
         }
         core.host_event(EVENT, &JsonValue::from([1, 7, 23, 89, 1]));
         let updated = core.commit().unwrap();
-        for title in ["已允许录屏", "7%", "23%", "89%"] {
+        for title in [labels.granted, "7%", "23%", "89%"] {
             assert!(
                 updated
                     .items

@@ -1,0 +1,3 @@
+"CFBundleName" = "RustScreenshot 2.0";
+"CFBundleDisplayName" = "RustScreenshot 2.0";
+"NSScreenCaptureUsageDescription" = "Capture the screen you select and annotate it on this Mac. Audio is not recorded.";

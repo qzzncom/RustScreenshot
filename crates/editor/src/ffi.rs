@@ -113,6 +113,16 @@ export!(
 export!(jp_label_text(e) -> *const c_char, ptr::null(), e.label_text().map_or(ptr::null(), CStr::as_ptr));
 export!(jp_set_number(e, number: u32), e.set_number(number));
 export!(jp_number(e) -> u32, 0, e.number());
+export!(jp_next_number(e) -> i32, 1, e.next_number() as i32);
+export!(
+    jp_start_number(e, number: i32),
+    e.start_number(number as u32)
+);
+export!(
+    jp_number_at(e, x: f32, y: f32) -> i32,
+    -1,
+    e.number_at((x, y)).map_or(-1, |i| i as i32)
+);
 export!(
     jp_opacity(e, lines: f32, numbers: f32, marker: f32),
     e.set_opacity(Opacity {

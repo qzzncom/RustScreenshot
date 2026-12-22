@@ -4,8 +4,10 @@
 #![forbid(unsafe_code)]
 
 mod digits;
+mod pencil;
 mod strokes;
 
+pub use pencil::smooth_path;
 pub use strokes::arrow_body;
 use strokes::{arrow, ellipse, freehand, highlight, line, rectangle};
 use tiny_skia::{BlendMode, FillRule, Paint, PathBuilder, PixmapMut, Point, Rect, Transform};

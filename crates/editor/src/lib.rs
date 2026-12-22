@@ -49,6 +49,34 @@ struct Scene {
     // Unchanged layers and text masks are shared across undo states. No frame buffers in history.
     layers: Vec<Arc<Layer>>,
     selection: Option<usize>,
+    // Manual override is consumed by the next circle only. Keeping it in the scene
+    // restores the chosen start on cancel or undo without a separate slider undo step.
+    start_number: Option<u32>,
+}
+
+impl Scene {
+    fn latest_circle(&self) -> Option<&Layer> {
+        self.layers
+            .iter()
+            .filter(|l| l.tool == Tool::Number)
+            .max_by_key(|l| l.step_order)
+            .map(Arc::as_ref)
+    }
+
+    fn remove(&mut self, i: usize) {
+        let removed = self.layers.remove(i);
+        if removed.tool == Tool::Number {
+            // Deleting the most recently placed circle makes that value available again,
+            // including when an earlier circle has a higher label or z-order.
+            match self.latest_circle() {
+                None => self.start_number = None,
+                Some(l) if l.step_order < removed.step_order && self.start_number.is_none() => {
+                    self.start_number = Some(removed.number);
+                }
+                _ => {}
+            }
+        }
+    }
 }
 
 struct Gesture {
@@ -195,14 +223,10 @@ impl Editor {
             _ => {
                 let mut layer = Layer::new(tool, p, color, size);
                 if tool == Tool::Number {
-                    let last = self
-                        .scene
-                        .layers
-                        .iter()
-                        .map(|l| l.number)
-                        .max()
-                        .unwrap_or(0);
-                    layer.number = (last + 1).min(999);
+                    let previous = self.scene.latest_circle();
+                    layer.step_order = previous.map_or(1, |l| l.step_order + 1);
+                    layer.number = self.next_number();
+                    self.scene.start_number = None;
                 }
                 gesture.changing = Some(self.count());
                 self.scene.layers.push(Arc::new(layer));
@@ -215,7 +239,7 @@ impl Editor {
 
     fn erase_at(&mut self, p: Pt) -> bool {
         if let Some(i) = self.hit(p, 4.) {
-            self.scene.layers.remove(i);
+            self.scene.remove(i);
             self.invalidate_from(i);
             return true;
         }
@@ -362,8 +386,34 @@ impl Editor {
     pub fn set_number(&mut self, number: u32) {
         let old = self.number();
         if old != 0 && old != number && (1..=999).contains(&number) {
+            let latest = self.scene.latest_circle().map(|l| l.step_order);
+            let edited = self.index().map(|i| self.scene.layers[i].step_order);
             self.change_selection(|layer| layer.number = number);
+            if edited == latest {
+                self.scene.start_number = None;
+            }
         }
+    }
+
+    pub fn next_number(&self) -> u32 {
+        self.scene.start_number.unwrap_or_else(|| {
+            self.scene
+                .latest_circle()
+                .map_or(1, |l| (l.number + 1).min(999))
+        })
+    }
+
+    pub fn start_number(&mut self, number: u32) {
+        if (1..=999).contains(&number) {
+            self.scene.start_number = Some(number);
+            if let Some(gesture) = &mut self.gesture {
+                gesture.before.start_number = Some(number);
+            }
+        }
+    }
+
+    pub fn number_at(&self, p: Pt) -> Option<usize> {
+        self.scene.layers.iter().rposition(|l| l.hits_circle(p))
     }
 
     fn change_selection(&mut self, f: impl FnOnce(&mut Layer)) {
@@ -420,7 +470,7 @@ impl Editor {
         self.end();
         if let Some(i) = self.index() {
             self.checkpoint(self.scene.clone());
-            self.scene.layers.remove(i);
+            self.scene.remove(i);
             self.scene.selection = None;
             self.invalidate_from(i);
         }
@@ -432,6 +482,8 @@ impl Editor {
             let old = std::mem::take(&mut self.scene);
             self.checkpoint(old);
             self.invalidate_from(0);
+        } else {
+            self.scene.start_number = None;
         }
     }
 

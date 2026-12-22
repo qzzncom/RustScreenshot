@@ -16,10 +16,10 @@ extension AppController {
                     let index = id >= 100 ? id - 100 : self.cli?.screen
                     let target: NSScreen
                     if let index {
-                        guard NSScreen.screens.indices.contains(index) else { throw Failure("显示器编号不存在") }
+                        guard NSScreen.screens.indices.contains(index) else { throw Failure(L("显示器编号不存在")) }
                         target = NSScreen.screens[index]
                     } else {
-                        guard let active = Frame.screenUnderMouse() else { throw Failure("未连接显示器") }
+                        guard let active = Frame.screenUnderMouse() else { throw Failure(L("未连接显示器")) }
                         target = active
                     }
                     let combine = id == 43 || (self.isCLI && self.cli?.command == "full" && index == nil)
@@ -28,11 +28,11 @@ extension AppController {
                     let whole = NSRect(origin: .zero, size: f.rect.size)
                     let requested = self.cli?.region ?? (id == 42 ? self.lastRegion : nil)
                     let r = (requested ?? whole).intersection(whole)
-                    guard !r.isEmpty else { throw Failure("选区在当前屏幕范围外") }
+                    guard !r.isEmpty else { throw Failure(L("选区在当前屏幕范围外")) }
                     if self.isCLI && (id == 2 || (requested != nil && self.cli?.accept == true)) {
                         guard let result = f.image.cropping(to: r.applying(.init(scaleX: f.scale, y: f.scale)).integral)
                         else {
-                            throw Failure("无法裁剪指定区域")
+                            throw Failure(L("无法裁剪指定区域"))
                         }
                         try self.deliverCLI(
                             result, rect: r, scale: f.scale,
@@ -49,7 +49,7 @@ extension AppController {
                         diagnostic(error.localizedDescription)
                         exit(1)
                     }
-                    self.alert("无法截取屏幕", error.localizedDescription + "\n可先在控制台打开本地图片进行标注。")
+                    self.alert(L("无法截取屏幕"), error.localizedDescription + "\n" + L("可先在控制台打开本地图片进行标注。"))
                 }
             }
         }
@@ -59,7 +59,7 @@ extension AppController {
         console?.orderOut(nil)
         let f = Frame.imported(image, max(1, scale), screen: screen)
         do { try presentFrame(f, on: screen, selected: NSRect(origin: .zero, size: f.rect.size), imported: true) } catch
-        { alert("无法显示图片", error.localizedDescription) }
+        { alert(L("无法显示图片"), error.localizedDescription) }
     }
     func presentFrame(_ f: Frame, on screen: NSScreen, selected: NSRect?, imported: Bool) throws {
         let view = try Canvas(input: f, screen: screen.frame, selected: selected, values: ink, color: currentRGB)
@@ -184,7 +184,7 @@ extension AppController {
             closeCapture()
             if isCLI && id != 17 { exit(0) }
         } catch {
-            alert("无法完成操作", error.localizedDescription)
+            alert(L("无法完成操作"), error.localizedDescription)
             restore()
         }
     }

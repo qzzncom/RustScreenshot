@@ -22,6 +22,11 @@ final class ClipLibrary: NSObject {
         pin.orderFrontRegardless()
     }
 
+    func reloadLanguage() {
+        for pin in pins { pin.reloadLanguage() }
+        history?.reloadLanguage()
+    }
+
     func closeAllPins() {
         for pin in pins { pin.close() }
     }
@@ -46,7 +51,7 @@ final class ClipLibrary: NSObject {
     }
 
     func clearHistory() {
-        if ClipImage.confirm("要清空截图历史吗？", button: "清空历史") {
+        if ClipImage.confirm(L("要清空截图历史吗？"), button: L("清空历史")) {
             refresh(.clear)
         }
     }
@@ -62,7 +67,7 @@ final class ClipLibrary: NSObject {
                     ClipImage.warn(error)
                 } else {
                     // A background capture must not leave a modal over the next selection.
-                    NSLog("截屏pro 2.0 截图历史写入失败 %@", error.localizedDescription)
+                    NSLog("%@", L("截屏pro 2.0 截图历史写入失败 %@", error.localizedDescription))
                 }
             }
         }
@@ -99,7 +104,7 @@ private enum ClipImage {
         picker.canCreateDirectories = true
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd HH.mm.ss"
-        picker.nameFieldStringValue = "截屏pro \(formatter.string(from: Date())).png"
+        picker.nameFieldStringValue = L("截屏pro %@.png", formatter.string(from: Date()))
         NSApp.activate(ignoringOtherApps: true)
         guard picker.runModal() == .OK, let url = picker.url else { return }
         do { try png(image).write(to: url, options: .atomic) } catch { warn(error) }
@@ -112,8 +117,8 @@ private enum ClipImage {
     static func confirm(_ question: String, button: String) -> Bool {
         let alert = NSAlert()
         alert.messageText = question
-        alert.informativeText = "仅删除截屏pro 2.0 的本机历史副本，已另存的文件和当前贴图都会保留。"
-        alert.addButton(withTitle: "取消")
+        alert.informativeText = L("仅删除截屏pro 2.0 的本机历史副本，已另存的文件和当前贴图都会保留。")
+        alert.addButton(withTitle: L("取消"))
         alert.addButton(withTitle: button).hasDestructiveAction = true
         return alert.runModal() == .alertSecondButtonReturn
     }
@@ -278,7 +283,7 @@ private final class ClipPin: NSPanel, NSWindowDelegate {
             contentRect: NSRect(origin: .zero, size: canvas.picture.size),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered, defer: false)
-        title = "截屏pro 贴图"
+        reloadLanguage()
         level = .floating
         isFloatingPanel = true
         hidesOnDeactivate = false
@@ -290,6 +295,11 @@ private final class ClipPin: NSPanel, NSWindowDelegate {
         contentView = canvas
         delegate = self
         resize(1, anchor: topLeft, relative: NSPoint(x: 0, y: 1), hint: false)
+    }
+
+    func reloadLanguage() {
+        title = L("截屏pro 贴图")
+        canvas.reloadLanguage()
     }
 
     func windowWillClose(_ notification: Notification) { onClose?(self) }
@@ -318,7 +328,7 @@ private final class ClipPin: NSPanel, NSWindowDelegate {
 
     func fade(to value: CGFloat) {
         alphaValue = min(1, max(0.15, value))
-        canvas.flash("不透明度 \(Int((alphaValue * 100).rounded()))%")
+        canvas.flash(L("不透明度 %@", String(Int((alphaValue * 100).rounded())) + "%"))
     }
 
     @objc func resetPin() {
@@ -330,7 +340,7 @@ private final class ClipPin: NSPanel, NSWindowDelegate {
     @objc private func zoomOut() { magnify(by: 1 / 1.2, at: NSPoint(x: frame.width / 2, y: frame.height / 2)) }
     @objc private func copyPin() {
         ClipImage.copy(image, factor)
-        canvas.flash("已复制")
+        canvas.flash(L("已复制"))
     }
     @objc private func savePin() { ClipImage.save(image) }
     @objc private func editPin() { onEdit?(image, factor) }
@@ -344,14 +354,14 @@ private final class ClipPin: NSPanel, NSWindowDelegate {
             button.target = self
             button.image = NSImage(systemSymbolName: icon, accessibilityDescription: title)
         }
-        item("复制", "doc.on.doc", "c", #selector(copyPin))
-        item("另存为…", "square.and.arrow.down", "s", #selector(savePin))
-        item("继续标注", "pencil.tip", "e", #selector(editPin))
+        item(L("复制"), "doc.on.doc", "c", #selector(copyPin))
+        item(L("另存为…"), "square.and.arrow.down", "s", #selector(savePin))
+        item(L("继续标注"), "pencil.tip", "e", #selector(editPin))
         menu.addItem(.separator())
-        item("放大", "plus.magnifyingglass", "=", #selector(zoomIn))
-        item("缩小", "minus.magnifyingglass", "-", #selector(zoomOut))
-        let opacity = menu.addItem(withTitle: "不透明度", action: nil, keyEquivalent: "")
-        opacity.image = NSImage(systemSymbolName: "circle.lefthalf.filled", accessibilityDescription: "不透明度")
+        item(L("放大"), "plus.magnifyingglass", "=", #selector(zoomIn))
+        item(L("缩小"), "minus.magnifyingglass", "-", #selector(zoomOut))
+        let opacity = menu.addItem(withTitle: L("不透明度"), action: nil, keyEquivalent: "")
+        opacity.image = NSImage(systemSymbolName: "circle.lefthalf.filled", accessibilityDescription: L("不透明度"))
         let levels = NSMenu()
         for percent in [100, 85, 70, 50, 30, 15] {
             let level = levels.addItem(withTitle: "\(percent)%", action: #selector(setOpacity(_:)), keyEquivalent: "")
@@ -360,9 +370,9 @@ private final class ClipPin: NSPanel, NSWindowDelegate {
             level.state = abs(alphaValue * 100 - CGFloat(percent)) < 0.5 ? .on : .off
         }
         opacity.submenu = levels
-        item("复位大小与透明度", "arrow.counterclockwise", "0", #selector(resetPin))
+        item(L("复位大小与透明度"), "arrow.counterclockwise", "0", #selector(resetPin))
         menu.addItem(.separator())
-        item("关闭贴图", "xmark", "w", #selector(closePin))
+        item(L("关闭贴图"), "xmark", "w", #selector(closePin))
         return menu
     }
 
@@ -399,20 +409,17 @@ private final class ClipPinView: NSView {
     init(_ picture: NSImage) {
         self.picture = picture
         super.init(frame: NSRect(origin: .zero, size: picture.size))
-        toolTip = "拖动移位 · 滚轮缩放 · ⌥ 滚轮调整透明度 · 双击复位 · 右键更多"
         wantsLayer = true
         layer?.cornerRadius = 5
         layer?.masksToBounds = true
         layer?.borderWidth = 0.6
         layer?.borderColor = NSColor(white: 0.5, alpha: 0.35).cgColor
         closeButton.isBordered = false
-        closeButton.image = NSImage(systemSymbolName: "xmark", accessibilityDescription: "关闭贴图")
         closeButton.imagePosition = .imageOnly
         closeButton.contentTintColor = .white
         closeButton.title = ""
         closeButton.target = self
         closeButton.action = #selector(closeClicked)
-        closeButton.toolTip = "关闭贴图  Esc"
         closeButton.wantsLayer = true
         closeButton.layer?.backgroundColor = NSColor(white: 0.1, alpha: 0.68).cgColor
         closeButton.layer?.cornerRadius = 10
@@ -423,6 +430,15 @@ private final class ClipPinView: NSView {
     }
 
     required init?(coder: NSCoder) { fatalError() }
+
+    func reloadLanguage() {
+        toolTip = L("拖动移位 · 滚轮缩放 · ⌥ 滚轮调整透明度 · 双击复位 · 右键更多")
+        closeButton.image = NSImage(systemSymbolName: "xmark", accessibilityDescription: L("关闭贴图"))
+        closeButton.toolTip = L("关闭贴图") + "  Esc"
+        timer?.invalidate()
+        hint = nil
+        needsDisplay = true
+    }
 
     override func layout() {
         super.layout()
@@ -539,6 +555,7 @@ private final class ClipBrowser: NSWindow, NSTableViewDelegate, NSTableViewDataS
     private let placeholder = NSTextField(labelWithString: "")
     private let actions = NSStackView()
     private let clearButton = NSButton()
+    private let local = NSTextField(labelWithString: "")
     private let thumbnails = NSCache<NSUUID, NSImage>()
     private var previewID: UUID?
     private var current: ClipRecord? {
@@ -551,22 +568,18 @@ private final class ClipBrowser: NSWindow, NSTableViewDelegate, NSTableViewDataS
         f.dateFormat = "MM/dd   HH:mm:ss"
         return f
     }()
-    private let longDate: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy 年 M 月 d 日  HH:mm:ss"
-        return f
-    }()
+    private let longDate = DateFormatter()
 
     init(_ store: ClipArchive) {
         self.store = store
         super.init(
             contentRect: NSRect(x: 0, y: 0, width: 922, height: 556),
             styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-        title = "截图历史"
         minSize = NSSize(width: 800, height: 398)
         isReleasedWhenClosed = false
         thumbnails.countLimit = 48
         setup()
+        reloadLanguage()
         center()
         setFrameAutosaveName("JiePingPro2-History")
     }
@@ -595,15 +608,12 @@ private final class ClipBrowser: NSWindow, NSTableViewDelegate, NSTableViewDataS
         table.target = self
         table.doubleAction = #selector(openRecord)
         list.documentView = table
-        clearButton.title = "清空历史…"
         clearButton.isBordered = false
         clearButton.font = .systemFont(ofSize: 12)
-        clearButton.image = NSImage(systemSymbolName: "trash", accessibilityDescription: "清空历史")
         clearButton.imagePosition = .imageLeading
         clearButton.target = self
         clearButton.action = #selector(clearRecords)
         clearButton.isEnabled = false
-        let local = NSTextField(labelWithString: "仅存本机")
         local.font = .systemFont(ofSize: 11)
         local.textColor = .secondaryLabelColor
 
@@ -625,25 +635,8 @@ private final class ClipBrowser: NSWindow, NSTableViewDelegate, NSTableViewDataS
         placeholder.font = .systemFont(ofSize: 14, weight: .medium)
         placeholder.textColor = .secondaryLabelColor
         placeholder.alignment = .center
-        placeholder.stringValue = "正在读取本地截图…"
         actions.orientation = .horizontal
         actions.spacing = 8
-        func add(_ title: String, _ icon: String, _ hint: String, _ action: Selector) {
-            let button = NSButton(title: title, target: self, action: action)
-            button.image = NSImage(systemSymbolName: icon, accessibilityDescription: title)
-            button.imagePosition = .imageLeading
-            button.toolTip = title + "  " + hint
-            button.bezelStyle = .rounded
-            actions.addArrangedSubview(button)
-        }
-        add("删除", "trash", "⌫", #selector(removeRecord))
-        let space = NSView()
-        space.widthAnchor.constraint(equalToConstant: 8).isActive = true
-        actions.addArrangedSubview(space)
-        add("贴图", "pin", "⌘P", #selector(pinRecord))
-        add("另存为", "square.and.arrow.down", "⌘S", #selector(saveRecord))
-        add("复制", "doc.on.doc", "⌘C", #selector(copyRecord))
-        add("继续标注", "pencil.tip", "↩", #selector(openRecord))
         actions.isHidden = true
         for item in [sidebar, headline, caption, stage, preview, placeholder, actions] {
             item.translatesAutoresizingMaskIntoConstraints = false
@@ -687,6 +680,44 @@ private final class ClipBrowser: NSWindow, NSTableViewDelegate, NSTableViewDataS
         ])
     }
 
+    func reloadLanguage() {
+        title = L("截图历史")
+        longDate.dateFormat = L("yyyy 年 M 月 d 日  HH:mm:ss")
+        clearButton.title = L("清空历史…")
+        clearButton.image = NSImage(systemSymbolName: "trash", accessibilityDescription: L("清空历史"))
+        local.stringValue = L("仅存本机")
+        for item in actions.arrangedSubviews {
+            actions.removeArrangedSubview(item)
+            item.removeFromSuperview()
+        }
+        func add(_ title: String, _ icon: String, _ hint: String, _ action: Selector) {
+            let button = NSButton(title: title, target: self, action: action)
+            button.image = NSImage(systemSymbolName: icon, accessibilityDescription: title)
+            button.imagePosition = .imageLeading
+            button.toolTip = title + "  " + hint
+            button.bezelStyle = .rounded
+            actions.addArrangedSubview(button)
+        }
+        add(L("删除"), "trash", "⌫", #selector(removeRecord))
+        let space = NSView()
+        space.widthAnchor.constraint(equalToConstant: 8).isActive = true
+        actions.addArrangedSubview(space)
+        add(L("贴图"), "pin", "⌘P", #selector(pinRecord))
+        add(L("另存为"), "square.and.arrow.down", "⌘S", #selector(saveRecord))
+        add(L("复制"), "doc.on.doc", "⌘C", #selector(copyRecord))
+        add(L("继续标注"), "pencil.tip", "↩", #selector(openRecord))
+
+        if isVisible || !entries.isEmpty {
+            previewID = nil
+            populate(entries)
+        } else {
+            subtitle = ""
+            headline.stringValue = ""
+            caption.stringValue = ""
+            placeholder.stringValue = L("正在读取本地截图…")
+        }
+    }
+
     override func close() {
         super.close()
         previewID = nil
@@ -700,7 +731,7 @@ private final class ClipBrowser: NSWindow, NSTableViewDelegate, NSTableViewDataS
         let oldIndex = table.selectedRow
         let oldID = current?.id
         entries = newEntries
-        subtitle = "\(entries.count) 张"
+        subtitle = entries.count == 1 ? L("1 张") : L("%@ 张", String(entries.count))
         clearButton.isEnabled = !entries.isEmpty
         if entries.isEmpty { thumbnails.removeAllObjects() }
         table.reloadData()
@@ -742,22 +773,22 @@ private final class ClipBrowser: NSWindow, NSTableViewDelegate, NSTableViewDataS
         guard let entry = current else {
             previewID = nil
             preview.image = nil
-            headline.stringValue = "本地历史"
-            caption.stringValue = "开启历史记录后，已完成的截图会显示在这里。"
-            placeholder.stringValue = "暂无截图"
+            headline.stringValue = L("本地历史")
+            caption.stringValue = L("开启历史记录后，已完成的截图会显示在这里。")
+            placeholder.stringValue = L("暂无截图")
             actions.isHidden = true
             return
         }
         guard previewID != entry.id else { return }
         previewID = entry.id
         preview.image = nil
-        headline.stringValue = entry.title ?? "截图 · " + shortDate.string(from: entry.date)
-        caption.stringValue = longDate.string(from: entry.date) + "    ·    " + entry.dimensions + " 像素"
+        headline.stringValue = entry.title ?? L("截图 · %@", shortDate.string(from: entry.date))
+        caption.stringValue = L("%@    ·    %@ 像素", longDate.string(from: entry.date), entry.dimensions)
         actions.isHidden = false
-        placeholder.stringValue = "正在载入…"
+        placeholder.stringValue = L("正在载入…")
         store.read(entry, maxPixels: 2048) { [weak self] cg in
             guard let self, self.previewID == entry.id else { return }
-            self.placeholder.stringValue = cg == nil ? "无法读取这张截图" : ""
+            self.placeholder.stringValue = cg == nil ? L("无法读取这张截图") : ""
             self.preview.image = cg.map { ClipImage.display($0, entry.scale) }
         }
     }
@@ -776,7 +807,7 @@ private final class ClipBrowser: NSWindow, NSTableViewDelegate, NSTableViewDataS
 
     @objc private func clearRecords() { clear?() }
     @objc private func removeRecord() {
-        guard let entry = current, ClipImage.confirm("要删除这张截图吗？", button: "删除") else { return }
+        guard let entry = current, ClipImage.confirm(L("要删除这张截图吗？"), button: L("删除")) else { return }
         thumbnails.removeObject(forKey: entry.id as NSUUID)
         remove?(entry.id)
     }

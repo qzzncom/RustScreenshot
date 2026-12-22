@@ -3,10 +3,10 @@ import AppKit
 /// Each editor reads these settings when it opens. Changes stay in the
 /// controls until Apply, so closing the window also cancels a reset.
 final class ToolOptions: NSObject, NSWindowDelegate {
-    static let names = [
-        "选择与移动", "手账笔", "直线", "箭头", "矩形", "椭圆", "荧光笔",
-        "手写编号", "实心遮挡", "马赛克", "模糊", "文字", "橡皮擦",
-    ]
+    static var names: [String] { [
+        L("选择与移动"), L("手账笔"), L("直线"), L("箭头"), L("矩形"), L("椭圆"), L("荧光笔"),
+        L("手写编号"), L("实心遮挡"), L("马赛克"), L("模糊"), L("文字"), L("橡皮擦"),
+    ] }
     private static let alphabet = Array("abcdefhijklmnopqrstuvwxyz")
     private static let defaultKeys = Array("spdarcmnfbute")
     private static let defaultColors: [UInt32] = [
@@ -19,7 +19,7 @@ final class ToolOptions: NSObject, NSWindowDelegate {
 
     static var keys: [Character] {
         guard let text = UserDefaults.standard.string(forKey: keyMap),
-            text.count == names.count, Set(text).count == names.count,
+            text.count == defaultKeys.count, Set(text).count == defaultKeys.count,
             Set(text).isSubset(of: Set(alphabet))
         else { return defaultKeys }
         return Array(text)
@@ -27,7 +27,7 @@ final class ToolOptions: NSObject, NSWindowDelegate {
 
     static var hidden: Set<Int> {
         let stored = UserDefaults.standard.array(forKey: omitted) as? [Int] ?? []
-        return Set(stored.filter { (1..<names.count).contains($0) })
+        return Set(stored.filter { (1..<defaultKeys.count).contains($0) })
     }
 
     static var swatches: [UInt32] {
@@ -52,16 +52,29 @@ final class ToolOptions: NSObject, NSWindowDelegate {
         window?.makeKeyAndOrderFront(nil)
     }
 
+    func reloadLanguage() {
+        guard window != nil else { return }
+        // Preserve unsaved edits, including the user's current custom colors.
+        let hidden = Set(checks.indices.filter { checks[$0].state == .off })
+        let swatches = wells.map { UInt32(rgb($0)) }
+        for well in wells where well.isActive { well.deactivate() }
+        checks.removeAll()
+        menus.removeAll()
+        wells.removeAll()
+        build()
+        load(letters, hidden, swatches)
+    }
+
     private func build() {
         let bounds = NSRect(x: 0, y: 0, width: 546, height: 504)
-        let win = NSWindow(
+        let win = window ?? NSWindow(
             contentRect: bounds, styleMask: [.titled, .closable],
             backing: .buffered, defer: false)
+        if window == nil { win.center() }
         window = win
-        win.title = "工具与色盘"
+        win.title = L("工具与色盘")
         win.isReleasedWhenClosed = false
         win.delegate = self
-        win.center()
         let page = NSVisualEffectView(frame: bounds)
         page.material = .windowBackground
         win.contentView = page
@@ -86,40 +99,40 @@ final class ToolOptions: NSObject, NSWindowDelegate {
             put(box, 20, y, 506, height)
         }
 
-        label("工具栏与快捷键", 23, 13, 130)
-        label("取消勾选可隐藏按钮，仍可用快捷键选中。", 158, 14, 365, note: true)
+        label(L("工具栏与快捷键"), 23, 13, 147)
+        label(L("取消勾选可隐藏按钮，仍可用快捷键选中。"), 172, 14, 352, note: true)
         card(40, 244)
         for (index, title) in Self.names.enumerated() {
             let x: CGFloat = index < 7 ? 37 : 293
             let y = 51 + CGFloat(index % 7) * 32
             let check = NSButton(checkboxWithTitle: title, target: nil, action: nil)
             check.isEnabled = index != 0
-            if index == 0 { check.toolTip = "选择工具始终保留在工具栏" }
+            if index == 0 { check.toolTip = L("选择工具始终保留在工具栏") }
             put(check, x, y + 1, 141, 24)
             checks.append(check)
             let menu = NSPopUpButton()
             menu.addItems(withTitles: Self.alphabet.map { $0.uppercased() })
             menu.tag = index
-            menu.setAccessibilityLabel(title + "快捷键")
+            menu.setAccessibilityLabel(L("%@快捷键", title))
             menu.target = self
             menu.action = #selector(changeLetter(_:))
             put(menu, x + 143, y - 1, 78, 28)
             menus.append(menu)
         }
-        label("G 保留用于画面取色", 295, 248, 212, note: true)
-        label("选择已分配的字母会交换两个工具的快捷键。", 25, 294, 496, note: true)
+        label(L("G 保留用于画面取色"), 295, 248, 212, note: true)
+        label(L("选择已分配的字母会交换两个工具的快捷键。"), 25, 294, 496, note: true)
 
-        label("右键色盘", 23, 324, 114)
-        label("点击色块修改颜色。每行从左到右对应色盘从上到下。", 138, 325, 385, note: true)
+        label(L("右键色盘"), 23, 324, 114)
+        label(L("点击色块修改颜色。每行从左到右对应色盘从上到下。"), 138, 325, 385, note: true)
         card(351, 89)
-        for (row, family) in ["马卡龙", "莫兰迪"].enumerated() {
+        for (row, family) in [L("马卡龙"), L("莫兰迪")].enumerated() {
             let y = 362 + CGFloat(row) * 36
             label(family, 37, y + 6, 75)
             for column in 0..<8 {
                 let well = NSColorWell()
                 well.colorWellStyle = .minimal
                 well.supportsAlpha = false
-                well.setAccessibilityLabel("\(family) 第 \(column + 1) 色")
+                well.setAccessibilityLabel(L("%@ 第 %@ 色", family, String(column + 1)))
                 well.target = self
                 well.action = #selector(updateHex(_:))
                 put(well, 114 + CGFloat(column) * 51, y, 36, 30)
@@ -133,9 +146,9 @@ final class ToolOptions: NSObject, NSWindowDelegate {
             button.keyEquivalent = key
             put(button, x, 456, width, 32)
         }
-        button("恢复默认", #selector(reset), 17, 106)
-        button("取消", #selector(cancel), 347, 86, key: "\u{1b}")
-        button("应用", #selector(apply), 438, 91, key: "\r")
+        button(L("恢复默认"), #selector(reset), 17, 154)
+        button(L("取消"), #selector(cancel), 347, 86, key: "\u{1b}")
+        button(L("应用"), #selector(apply), 438, 91, key: "\r")
     }
 
     private func load(_ keys: [Character], _ hidden: Set<Int>, _ colors: [UInt32]) {

@@ -67,10 +67,20 @@ final class Canvas: NSView, NSTextFieldDelegate {
     var mode = Mode.idle
     lazy var tools = ToolStrip { [weak self] in self?.performTool($0) }
     lazy var settings = InkInspector { [weak self] id, value in self?.adjust(id, value) }
+    lazy var numbering = NumberPicker { [weak self] value in
+        guard let self else { return }
+        if jp_number(self.h) > 0 {
+            jp_set_number(self.h, UInt32(value))
+            self.invalidate()
+        } else {
+            jp_start_number(self.h, Int32(value))
+        }
+        self.updateUI()
+    }
     lazy var prompt: NSView = {
         let host = NSView(frame: NSRect(x: 0, y: 0, width: 374, height: 78))
         let surface = InkSurface.make(in: host, frame: host.bounds, radius: 29)
-        for (i, str) in ["拖动选择截图区域", "单击截窗口    ·    ⌘ A 全屏    ·    Esc 退出"].enumerated() {
+        for (i, str) in [L("拖动选择截图区域"), L("单击截窗口    ·    ⌘ A 全屏    ·    Esc 退出")].enumerated() {
             let label = NSTextField(labelWithString: str)
             label.textColor = .white.withAlphaComponent(i == 0 ? 1 : 0.82)
             label.font = .systemFont(ofSize: i == 0 ? 17 : 13, weight: i == 0 ? .semibold : .regular)
@@ -97,6 +107,7 @@ final class Canvas: NSView, NSTextFieldDelegate {
         }
         addSubview(prompt)
         addSubview(tools)
+        addSubview(numbering)
         addSubview(settings)
         settings.isHidden = true
         prompt.setFrameOrigin(.init(x: bounds.midX - prompt.frame.width / 2, y: bounds.midY - 39))
@@ -153,6 +164,26 @@ final class Canvas: NSView, NSTextFieldDelegate {
             pos.origin.y = y > sh + 24 ? y - sh - 10 : y + ht + 10
         }
         settings.setFrameOrigin(pos.origin)
+        let selected = Int(jp_number(h))
+        numbering.isHidden = !active || (tool != 7 && selected == 0)
+        if !numbering.isHidden {
+            numbering.update(number: selected > 0 ? selected : Int(jp_next_number(h)), selected: selected > 0)
+            let bar = tools.frame
+            let size = numbering.frame.size
+            let centerX = (bar.midX - size.width / 2).rounded()
+            let centerY = (bar.midY - size.height / 2).rounded()
+            let above = bar.minY - size.height - 8
+            let below = bar.maxY + 8
+            let candidates = [
+                CGPoint(x: bar.maxX + 8, y: centerY),
+                CGPoint(x: bar.minX - size.width - 8, y: centerY),
+                CGPoint(x: centerX, y: bar.minY >= region.maxY ? below : above),
+                CGPoint(x: centerX, y: bar.minY >= region.maxY ? above : below),
+            ]
+            let safe = candidates.filter { bounds.insetBy(dx: 6, dy: 6).contains(CGRect(origin: $0, size: size)) }
+            let origin = safe.first { settings.isHidden || !pos.intersects(CGRect(origin: $0, size: size)) }
+            numbering.setFrameOrigin(origin ?? safe.first ?? CGPoint(x: 8, y: 8))
+        }
         window?.invalidateCursorRects(for: self)
         needsDisplay = true
     }
@@ -368,6 +399,7 @@ final class Canvas: NSView, NSTextFieldDelegate {
     }
     func start(_ p: NSPoint, flags: NSEvent.ModifierFlags = [], clicks: Int = 1) {
         commitText()
+        numbering.finishEditing()
         window?.makeFirstResponder(self)
         if wheel != nil {
             dismissWheel()
@@ -392,6 +424,15 @@ final class Canvas: NSView, NSTextFieldDelegate {
             beginText(p)
             return
         } else {
+            if tool == 7 {
+                let index = jp_number_at(h, Float(p.x - area.minX), Float(p.y - area.minY))
+                if index >= 0 {
+                    jp_select(h, index)
+                    updateUI()
+                    numbering.edit()
+                    return
+                }
+            }
             jp_begin(h, Int32(tool), Float(p.x - area.minX), Float(p.y - area.minY), color, Float(values[0]))
             if tool == 0 && clicks > 1 && (jp_number(h) != 0 || jp_label_text(h) != nil) {
                 jp_end(h)
@@ -411,6 +452,7 @@ final class Canvas: NSView, NSTextFieldDelegate {
             }
         }
         tools.isHidden = true
+        numbering.isHidden = true
         prompt.isHidden = true
         needsDisplay = true
     }
@@ -510,7 +552,7 @@ final class Canvas: NSView, NSTextFieldDelegate {
         guard steps != 0 else { return }
         scrollDistance -= CGFloat(steps)
         adjust(0, min(32, max(1, currentSize + steps)))
-        showTip("粗细    \(currentSize)")
+        showTip(L("粗细    %@", String(currentSize)))
     }
     func editSelected() {
         guard let r = document.selectedRect else { return }
@@ -527,7 +569,7 @@ final class Canvas: NSView, NSTextFieldDelegate {
         let size = CGFloat(14 + currentSize * 2)
         let field = NSTextField(
             frame: NSRect(x: p.x, y: p.y, width: max(72, min(region.maxX - p.x, 530)), height: size * 1.55 + 6))
-        field.placeholderString = "输入文字"
+        field.placeholderString = L("输入文字")
         if isNumber { field.frame.size.width = 85 }
         field.stringValue = initial
         field.font = fontName.flatMap { NSFont(name: $0, size: size) } ?? .systemFont(ofSize: size, weight: .medium)
@@ -561,7 +603,7 @@ final class Canvas: NSView, NSTextFieldDelegate {
                 if let number = UInt32(str), (1...999).contains(number) {
                     jp_set_number(h, number)
                 } else {
-                    showTip("编号范围为 1 至 999")
+                    showTip(L("编号范围为 1 至 999"))
                 }
             } else {
                 document.text(
@@ -649,7 +691,9 @@ final class Canvas: NSView, NSTextFieldDelegate {
             dismissWheel()
             updateUI()
         default:
-            if key == "g" {
+            if !numbering.isHidden && key.count == 1 && "0123456789".contains(key) {
+                numbering.edit(startingWith: key)
+            } else if key == "g" {
                 performTool(26)
             } else if let char = key.first, let idx = keyboardMap.firstIndex(of: char) {
                 performTool(idx)
@@ -663,6 +707,7 @@ final class Canvas: NSView, NSTextFieldDelegate {
 
     func performTool(_ id: Int) {
         commitText()
+        numbering.finishEditing()
         dismissWheel()
         switch id {
         case 0...12:
@@ -729,9 +774,9 @@ final class Canvas: NSView, NSTextFieldDelegate {
             i.isEnabled = valid
         }
         let count = jp_count(h)
-        let layerMenu = NSMenu(title: "图层")
-        let parent = menu.addItem(withTitle: "标注图层  ·  \(count)", action: nil, keyEquivalent: "")
-        let labels = ["", "手账笔", "直线", "箭头", "矩形", "椭圆", "荧光笔", "编号", "实心遮挡", "马赛克", "模糊", "文字"]
+        let layerMenu = NSMenu(title: L("图层"))
+        let parent = menu.addItem(withTitle: L("标注图层  ·  %@", String(count)), action: nil, keyEquivalent: "")
+        let labels = ToolOptions.names
         for index in (0..<Int(count)).reversed() {
             let name = labels[Int(jp_kind(h, Int32(index)))]
             let layer = layerMenu.addItem(
@@ -742,22 +787,22 @@ final class Canvas: NSView, NSTextFieldDelegate {
         }
         parent.submenu = layerMenu
         parent.isEnabled = count > 0
-        item("编辑文字或编号    双击", 36, jp_number(h) != 0 || jp_label_text(h) != nil)
-        item("置于最上层", 31, jp_index(h) >= 0)
-        item("置于最下层", 32, jp_index(h) >= 0)
-        item("删除所选标注    ⌫", 24, jp_index(h) >= 0)
-        item("清除所有标注", 25, count > 0)
+        item(L("编辑文字或编号    双击"), 36, jp_number(h) != 0 || jp_label_text(h) != nil)
+        item(L("置于最上层"), 31, jp_index(h) >= 0)
+        item(L("置于最下层"), 32, jp_index(h) >= 0)
+        item(L("删除所选标注    ⌫"), 24, jp_index(h) >= 0)
+        item(L("清除所有标注"), 25, count > 0)
         menu.addItem(.separator())
-        item("从画面取色    G", 26)
-        item("全选画面    ⌘A", 23)
-        item("恢复上次选区", 27, rememberLast != nil)
-        item("隐藏工具栏    Tab", 33)
+        item(L("从画面取色    G"), 26)
+        item(L("全选画面    ⌘A"), 23)
+        item(L("恢复上次选区"), 27, rememberLast != nil)
+        item(L("隐藏工具栏    Tab"), 33)
         menu.addItem(.separator())
-        item("快速保存    ⇧⌘S", 28)
-        item("使用其他应用打开…    ⌘O", 22)
-        item("系统分享…", 29)
-        item("复制识别的文字", 34)
-        item("上传到 Imgur…", 35)
+        item(L("快速保存    ⇧⌘S"), 28)
+        item(L("使用其他应用打开…    ⌘O"), 22)
+        item(L("系统分享…"), 29)
+        item(L("复制识别的文字"), 34)
+        item(L("上传到 Imgur…"), 35)
         menu.popUp(positioning: nil, at: NSPoint(x: tools.frame.maxX - 86, y: tools.frame.maxY), in: self)
     }
 }

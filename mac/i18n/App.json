@@ -1,0 +1,418 @@
+{
+  "跟随系统": [
+    "跟隨系統",
+    "Follow System"
+  ],
+  "截屏pro 2.0": [
+    "截圖pro 2.0",
+    "RustScreenshot 2.0"
+  ],
+  "截屏pro 2.0   ·   控制台": [
+    "截圖pro 2.0   ·   控制台",
+    "RustScreenshot 2.0   ·   Dashboard"
+  ],
+  "退出截屏pro 2.0": [
+    "結束截圖pro 2.0",
+    "Quit RustScreenshot"
+  ],
+  "关于截屏pro 2.0": [
+    "關於截圖pro 2.0",
+    "About RustScreenshot"
+  ],
+  "版本 %@（%@）": [
+    "版本 %@（%@）",
+    "Version %@ (%@)"
+  ],
+  "开发者": [
+    "開發者",
+    "Developer"
+  ],
+  "网站": [
+    "網站",
+    "Website"
+  ],
+  "开源组件与许可": [
+    "開放原始碼與授權條款",
+    "Open Source Licenses"
+  ],
+  "语言": [
+    "語言",
+    "Language"
+  ],
+  "编辑": [
+    "編輯",
+    "Edit"
+  ],
+  "撤销": [
+    "還原",
+    "Undo"
+  ],
+  "重做": [
+    "重做",
+    "Redo"
+  ],
+  "剪切": [
+    "剪下",
+    "Cut"
+  ],
+  "粘贴": [
+    "貼上",
+    "Paste"
+  ],
+  "全选": [
+    "全選",
+    "Select All"
+  ],
+  "缺少屏幕录制权限。请在系统设置中允许当前启动应用截取屏幕。": [
+    "缺少螢幕錄製權限。請在系統設定中允許啟動程式擷取螢幕。",
+    "Screen capture is unavailable. Allow screen recording for the launching app in System Settings."
+  ],
+  "区域截图快捷键已被占用": [
+    "範圍截圖快速鍵已被使用",
+    "Area capture shortcut in use"
+  ],
+  "请在控制台选择其他组合键。": [
+    "請在控制台選擇其他組合鍵。",
+    "Choose a different shortcut in the dashboard."
+  ],
+  "截取区域        %@": [
+    "擷取範圍        %@",
+    "Capture Area        %@"
+  ],
+  "通过系统选择窗口或屏幕…": [
+    "透過系統選取視窗或螢幕…",
+    "Choose Window or Display…"
+  ],
+  "全屏截图": [
+    "全螢幕截圖",
+    "Full Screen"
+  ],
+  "延迟 3 秒": [
+    "延遲 3 秒",
+    "3-Second Timer"
+  ],
+  "延迟 5 秒": [
+    "延遲 5 秒",
+    "5-Second Timer"
+  ],
+  "延迟 10 秒": [
+    "延遲 10 秒",
+    "10-Second Timer"
+  ],
+  "上次选区": [
+    "上次範圍",
+    "Last Selection"
+  ],
+  "截取 %@": [
+    "擷取 %@",
+    "Capture %@"
+  ],
+  "复制所有显示器": [
+    "拷貝所有顯示器",
+    "Copy All Displays"
+  ],
+  "打开图片…": [
+    "開啟圖片…",
+    "Open Image…"
+  ],
+  "从剪贴板导入": [
+    "從剪貼簿匯入",
+    "Paste from Clipboard"
+  ],
+  "收起全部贴图": [
+    "關閉所有貼圖",
+    "Close All Pins"
+  ],
+  "更多设置…": [
+    "更多設定…",
+    "Settings…"
+  ],
+  "键盘与鼠标操作": [
+    "鍵盤與滑鼠操作",
+    "Keyboard and Mouse"
+  ],
+  "开启录屏权限…": [
+    "允許螢幕錄製…",
+    "Allow Screen Capture…"
+  ],
+  "好": [
+    "好",
+    "OK"
+  ],
+  "已允许截图": [
+    "已允許截圖",
+    "Screen Capture Allowed"
+  ],
+  "使用 %@ 或在菜单栏选择「截取区域」。": [
+    "使用 %@ 或在選單列選取「擷取範圍」。",
+    "Press %@ or choose Capture Area from the menu bar."
+  ],
+  "无法初始化 NSH 控制台": [
+    "無法初始化 NSH 控制台",
+    "Couldn’t open the NSH dashboard"
+  ],
+  "无法打开图片": [
+    "無法開啟圖片",
+    "Couldn’t open image"
+  ],
+  "剪贴板中没有图片": [
+    "剪貼簿中沒有圖片",
+    "No image on the clipboard"
+  ],
+  "使用单独的 F7？": [
+    "單獨使用 F7？",
+    "Use F7 on its own?"
+  ],
+  "旧版截屏pro 也使用 F7。请先退出旧版再切换，或保留 ⌥ F7 让两个版本并行使用。": [
+    "舊版截屏pro 也使用 F7。請先結束舊版再切換，或保留 ⌥ F7 以同時使用兩個版本。",
+    "The previous version also uses F7. Quit it before switching, or keep ⌥ F7 to use both versions together."
+  ],
+  "保留当前组合键": [
+    "保留目前的組合鍵",
+    "Keep Current Shortcut"
+  ],
+  "使用 F7": [
+    "使用 F7",
+    "Use F7"
+  ],
+  "该快捷键已被占用": [
+    "此快速鍵已被使用",
+    "Shortcut in use"
+  ],
+  "已保留原先的快捷键，请换一个组合。": [
+    "已保留原本的快速鍵，請選取其他組合。",
+    "The previous shortcut is still active. Please choose another combination."
+  ],
+  "默认快捷键与鼠标操作": [
+    "預設快速鍵與滑鼠操作",
+    "Default Shortcuts and Mouse Controls"
+  ],
+  "系统选择器未能完成截图": [
+    "系統選擇器未能完成截圖",
+    "The system picker couldn’t capture an image"
+  ],
+  "选择本次截图方式": [
+    "選擇本次截圖方式",
+    "Choose how to capture"
+  ],
+  "可以通过 macOS 选择一个窗口或屏幕来标注。要使用一键框选、全屏和延时截图，请为截屏pro 2.0 开启录屏权限。": [
+    "可透過 macOS 選擇視窗或螢幕來標註。若要使用快速框選、全螢幕和延遲截圖，請允許截圖pro 2.0 錄製螢幕。",
+    "Choose a window or display with the macOS picker. For instant selection, full screen and timed captures, allow screen recording for RustScreenshot."
+  ],
+  "用系统选择器": [
+    "使用系統選擇器",
+    "Use System Picker"
+  ],
+  "显示器编号不存在": [
+    "顯示器編號不存在",
+    "No display with this number"
+  ],
+  "未连接显示器": [
+    "未連接顯示器",
+    "No display connected"
+  ],
+  "选区在当前屏幕范围外": [
+    "選取範圍在目前螢幕之外",
+    "Selection outside the current display"
+  ],
+  "无法裁剪指定区域": [
+    "無法裁切指定範圍",
+    "Couldn’t crop the selected area"
+  ],
+  "无法截取屏幕": [
+    "無法擷取螢幕",
+    "Couldn’t capture the screen"
+  ],
+  "可先在控制台打开本地图片进行标注。": [
+    "可以先在控制台開啟本機圖片進行標註。",
+    "You can open a local image in the dashboard and annotate it."
+  ],
+  "无法显示图片": [
+    "無法顯示圖片",
+    "Couldn’t display image"
+  ],
+  "无法完成操作": [
+    "無法完成操作",
+    "Couldn’t complete the action"
+  ],
+  "已关闭": [
+    "已關閉",
+    "Off"
+  ],
+  "PNG 编码器不可用": [
+    "PNG 編碼器無法使用",
+    "PNG encoder unavailable"
+  ],
+  "快存编码失败": [
+    "快速儲存編碼失敗",
+    "Couldn’t encode the image for Quick Save"
+  ],
+  "打开截图": [
+    "開啟截圖",
+    "Open Screenshot"
+  ],
+  "打开图片失败": [
+    "無法開啟圖片",
+    "Couldn’t open image"
+  ],
+  "没有识别到文字": [
+    "未偵測到文字",
+    "No text detected"
+  ],
+  "无法识别文字": [
+    "無法辨識文字",
+    "Couldn’t recognize text"
+  ],
+  "尚未配置 Imgur": [
+    "尚未設定 Imgur",
+    "Imgur is not set up"
+  ],
+  "请先在更多设置中填写自己的 Imgur Client ID。图片未上传。": [
+    "請先在更多設定中填入自己的 Imgur Client ID。圖片尚未上傳。",
+    "Enter your Imgur Client ID in Settings. No image was uploaded."
+  ],
+  "上传这张截图到 Imgur？": [
+    "要將這張截圖上傳到 Imgur 嗎？",
+    "Upload this screenshot to Imgur?"
+  ],
+  "图片会发送至第三方，拿到链接的人都能查看。请先检查是否含有个人信息。": [
+    "圖片會傳送至第三方，取得連結的人都能檢視。請先檢查是否含有個人資訊。",
+    "The image will be sent to a third party. Anyone with the link can view it. Check for personal information before uploading."
+  ],
+  "确认上传": [
+    "確認上傳",
+    "Upload"
+  ],
+  "未取得图片链接": [
+    "未取得圖片連結",
+    "No image link received"
+  ],
+  "请检查 Imgur 服务及 Client ID。": [
+    "請檢查 Imgur 服務與 Client ID。",
+    "Check the Imgur service and your Client ID."
+  ],
+  "删除地址请自行保存": [
+    "請自行保存刪除連結",
+    "Keep this deletion link"
+  ],
+  "图片链接已复制": [
+    "已拷貝圖片連結",
+    "Image link copied"
+  ],
+  "无法使用此图片格式": [
+    "無法使用此圖片格式",
+    "Unsupported image format"
+  ],
+  "无法生成图片": [
+    "無法產生圖片",
+    "Couldn’t create image"
+  ],
+  "图片过大或无法载入，请选择 7000 万像素以内的图片。": [
+    "圖片過大或無法載入，請選擇不超過 7000 萬像素的圖片。",
+    "Image too large or unreadable. Choose an image up to 70 megapixels."
+  ],
+  "显示器已更改，请重新截图。": [
+    "顯示器已變更，請重新截圖。",
+    "The display changed. Take another screenshot."
+  ],
+  "找不到可用显示器": [
+    "找不到可用的顯示器",
+    "No display available"
+  ],
+  "所有屏幕合并后过大，请改用单屏截图。": [
+    "合併螢幕後圖片過大，請使用單一螢幕截圖。",
+    "Combined displays exceed the image size limit. Capture a single display."
+  ],
+  "合并多屏截图失败": [
+    "合併多螢幕截圖失敗",
+    "Couldn’t combine the displays"
+  ],
+  "拖动选择截图区域": [
+    "拖移選取截圖範圍",
+    "Drag to select an area"
+  ],
+  "单击截窗口    ·    ⌘ A 全屏    ·    Esc 退出": [
+    "按一下擷取視窗    ·    ⌘ A 全螢幕    ·    Esc 退出",
+    "Click a window   ·   ⌘ A Full screen   ·   Esc Cancel"
+  ],
+  "粗细    %@": [
+    "粗細    %@",
+    "Width    %@"
+  ],
+  "输入文字": [
+    "輸入文字",
+    "Enter text"
+  ],
+  "编号范围为 1 至 999": [
+    "編號範圍為 1 至 999",
+    "Choose a number from 1 to 999"
+  ],
+  "图层": [
+    "圖層",
+    "Layers"
+  ],
+  "标注图层  ·  %@": [
+    "標註圖層  ·  %@",
+    "Annotation Layers  ·  %@"
+  ],
+  "编辑文字或编号    双击": [
+    "編輯文字或編號    按兩下",
+    "Edit Text or Number    Double-click"
+  ],
+  "置于最上层": [
+    "移至最上層",
+    "Bring to Front"
+  ],
+  "置于最下层": [
+    "移至最下層",
+    "Send to Back"
+  ],
+  "删除所选标注    ⌫": [
+    "刪除選取的標註    ⌫",
+    "Delete Selection    ⌫"
+  ],
+  "清除所有标注": [
+    "清除所有標註",
+    "Clear All Annotations"
+  ],
+  "从画面取色    G": [
+    "從畫面取色    G",
+    "Pick Color    G"
+  ],
+  "全选画面    ⌘A": [
+    "選取全部畫面    ⌘A",
+    "Select All    ⌘A"
+  ],
+  "恢复上次选区": [
+    "回復上次選取範圍",
+    "Restore Last Selection"
+  ],
+  "隐藏工具栏    Tab": [
+    "隱藏工具列    Tab",
+    "Hide Toolbar    Tab"
+  ],
+  "快速保存    ⇧⌘S": [
+    "快速儲存    ⇧⌘S",
+    "Quick Save    ⇧⌘S"
+  ],
+  "使用其他应用打开…    ⌘O": [
+    "使用其他應用程式開啟…    ⌘O",
+    "Open With…    ⌘O"
+  ],
+  "系统分享…": [
+    "系統分享…",
+    "Share…"
+  ],
+  "复制识别的文字": [
+    "拷貝辨識的文字",
+    "Copy Recognized Text"
+  ],
+  "上传到 Imgur…": [
+    "上傳至 Imgur…",
+    "Upload to Imgur…"
+  ],
+  "拖动框选，单击选择窗口，⌘A 全屏。选择工具下拖动可移动选区或标注。按住 ⌥ 重新框选，方向键微调，⇧ 加方向键缩放选区。\n\nP 手账笔　D 直线　A 箭头　R 矩形　C 椭圆\nM 荧光笔　N 编号　T 文字　S 移动　E 橡皮\nF 遮挡　B 马赛克　U 模糊　G 从画面取色\n\n移动工具下双击文字或编号即可修改。可在更多设置中自定义工具和色盘。\n右键换色，滚轮调粗细，空格调透明度。⇧ 约束角度或画正圆。Tab 隐藏工具。⌘Z 撤销，⇧⌘Z 重做。\n\n⌘C 或回车复制　⌘S 保存　⌘P 贴图　Esc 退出": [
+    "拖移框選，按一下選取視窗，⌘A 全螢幕。用選取工具移動選區或標註。按住 ⌥ 重新框選，方向鍵微調，⇧ 加方向鍵調整範圍。\n\nP 手帳筆　D 直線　A 箭頭　R 矩形　C 橢圓\nM 螢光筆　N 編號　T 文字　S 移動　E 橡皮擦\nF 遮擋　B 馬賽克　U 模糊　G 取色\n\n以移動工具按兩下可編輯文字或編號。工具和色盤可在更多設定中自訂。\n按右鍵換色，滾輪調粗細，空白鍵調透明度。⇧ 限制角度或畫正圓。Tab 隱藏工具。⌘Z 還原，⇧⌘Z 重做。\n\n⌘C 或 Return 拷貝　⌘S 儲存　⌘P 貼圖　Esc 退出",
+    "Drag to select, click a window or use ⌘A for full screen. Drag with Select to move an area or annotation. Hold ⌥ to reselect. Arrow keys nudge, ⇧ and arrows resize.\n\nP Pen    D Line    A Arrow    R Rectangle    C Ellipse\nM Highlighter    N Number    T Text    S Move    E Eraser\nF Redaction    B Pixelate    U Blur    G Pick color\n\nWith Move, double-click text or a number to edit. Customize tools and colors in Settings.\nRight-click for colors, scroll for width, Space for transparency. Hold ⇧ to snap angles or draw a circle. Tab hides tools. ⌘Z undoes, ⇧⌘Z redoes.\n\n⌘C or Return to copy    ⌘S Save    ⌘P Pin    Esc Cancel"
+  ]
+}

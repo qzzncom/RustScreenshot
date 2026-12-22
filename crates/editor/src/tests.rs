@@ -481,3 +481,136 @@ fn selected_number_is_editable_with_undo_and_continuation() {
         assert_eq!(jp_number(&mut e), 0);
     }
 }
+
+#[test]
+fn manual_number_start_survives_cancel_undo_and_redo() {
+    use super::ffi::*;
+    let mut e = white();
+    unsafe {
+        assert_eq!(jp_next_number(&mut e), 1);
+        for i in [-7, 0, 1000] {
+            jp_start_number(&mut e, i);
+            assert_eq!(jp_next_number(&mut e), 1);
+        }
+        jp_start_number(&mut e, 20);
+        assert!(!jp_can_undo(&mut e));
+        jp_clear(&mut e);
+        assert_eq!(jp_next_number(&mut e), 1);
+        jp_start_number(&mut e, 20);
+        mark(&mut e, Number, (16., 32.), (16., 32.), 0);
+        assert_eq!(jp_next_number(&mut e), 21);
+        jp_start_number(&mut e, 3);
+        mark(&mut e, Line, (0., 0.), (100., 0.), 0);
+        jp_begin(&mut e, 7, 32., 32., 0, 2.);
+        jp_drag(&mut e, 35., 72.);
+        jp_cancel(&mut e);
+        assert_eq!(jp_next_number(&mut e), 3);
+        assert_eq!(jp_count(&mut e), 2);
+        for i in 3..=5 {
+            let p = (20. * i as f32, 32.);
+            mark(&mut e, Number, p, p, 0);
+            assert_eq!(jp_number(&mut e), 0);
+            jp_select(&mut e, i - 1);
+            assert_eq!(jp_number(&mut e), i as u32);
+            assert_eq!(jp_next_number(&mut e), i + 1);
+        }
+        for i in (3..=5).rev() {
+            assert!(jp_undo(&mut e));
+            assert_eq!(jp_next_number(&mut e), i);
+        }
+        for i in 3..=5 {
+            assert!(jp_redo(&mut e));
+            assert_eq!(jp_next_number(&mut e), i + 1);
+        }
+        jp_clear(&mut e);
+        assert_eq!(jp_next_number(&mut e), 1);
+        assert!(jp_undo(&mut e));
+        assert_eq!(jp_next_number(&mut e), 6);
+        assert!(jp_redo(&mut e));
+        assert_eq!(jp_next_number(&mut e), 1);
+    }
+}
+
+#[test]
+fn number_edits_follow_chronology_across_reordering() {
+    let mut e = white();
+    for x in [20., 60., 100.] {
+        mark(&mut e, Number, (x, 35.), (x, 35.), 0);
+    }
+    e.select(Some(2));
+    e.reorder(0);
+    e.select(Some(2));
+    e.set_number(200);
+    assert_eq!(e.next_number(), 4);
+    e.start_number(32);
+    e.set_number(201);
+    assert_eq!(e.next_number(), 32);
+    e.select(Some(0));
+    e.set_number(8);
+    assert_eq!(e.next_number(), 9);
+    e.undo();
+    assert_eq!(e.next_number(), 32);
+    e.redo();
+    assert_eq!(e.next_number(), 9);
+    e.set_number(999);
+    assert_eq!(e.next_number(), 999);
+    e.set_number(1);
+    assert_eq!(e.next_number(), 2);
+    e.delete();
+    assert_eq!(e.next_number(), 1);
+    e.undo();
+    assert_eq!(e.next_number(), 2);
+    e.start_number(12);
+    mark(&mut e, Number, (100., 70.), (100., 70.), 0);
+    mark(&mut e, Erase, (100., 70.), (100., 70.), 0);
+    assert_eq!(e.next_number(), 12);
+}
+
+#[test]
+fn circle_picker_ignores_leaders_and_does_not_select() {
+    use super::ffi::*;
+    let mut e = white();
+    mark(&mut e, Number, (20., 20.), (120., 20.), 0);
+    mark(&mut e, Number, (23., 20.), (23., 20.), 0);
+    mark(&mut e, Line, (0., 20.), (100., 20.), 0);
+    e.select(Some(2));
+    unsafe {
+        assert_eq!(jp_number_at(&mut e, 20., 20.), 1);
+        assert_eq!(jp_number_at(&mut e, 4., 20.), 0);
+        assert_eq!(jp_number_at(&mut e, 80., 20.), -1);
+        assert_eq!(jp_number_at(&mut e, 120., 20.), -1);
+        assert_eq!(jp_number_at(&mut e, f32::NAN, 20.), -1);
+        assert_eq!(jp_index(&mut e), 2);
+        jp_select(&mut e, 0);
+        jp_reorder(&mut e, 2);
+        assert_eq!(jp_number_at(&mut e, 20., 20.), 2);
+        jp_move(&mut e, 0., 50.);
+        assert_eq!(jp_number_at(&mut e, 20., 20.), 0);
+        assert_eq!(jp_number_at(&mut e, 20., 70.), 2);
+    }
+}
+
+#[test]
+fn pencil_selection_follows_smoothed_path_after_moving_and_undo() {
+    let mut e = white();
+    let samples = [(8., 12.), (35., 18.), (49., 10.), (61., 24.), (110., 18.)];
+    e.begin(Pen, samples[0], 0, 2.);
+    for p in &samples[1..] {
+        e.drag(*p);
+    }
+    e.end();
+    let path = jieping_ink::smooth_path(&samples);
+    for &p in &path {
+        assert_eq!(e.hit(p, 0.), Some(0));
+    }
+    e.select(Some(0));
+    e.translate((0., 40.));
+    for &(x, y) in &path {
+        assert_eq!(e.hit((x, y), 0.), None);
+        assert_eq!(e.hit((x, y + 40.), 0.), Some(0));
+    }
+    e.undo();
+    for &p in &path {
+        assert_eq!(e.hit(p, 0.), Some(0));
+    }
+}

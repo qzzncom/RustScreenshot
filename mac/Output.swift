@@ -14,10 +14,10 @@ extension AppController {
         if quick {
             let png = NSMutableData()
             guard let encoder = CGImageDestinationCreateWithData(png, UTType.png.identifier as CFString, 1, nil) else {
-                throw Failure("PNG 编码器不可用")
+                throw Failure(L("PNG 编码器不可用"))
             }
             CGImageDestinationAddImage(encoder, image, nil)
-            guard CGImageDestinationFinalize(encoder) else { throw Failure("快存编码失败") }
+            guard CGImageDestinationFinalize(encoder) else { throw Failure(L("快存编码失败")) }
             if FileManager.default.fileExists(atPath: url.path) {
                 url = base.appendingPathComponent(name + "-" + UUID().uuidString.prefix(6) + ".png")
             }
@@ -37,7 +37,7 @@ extension AppController {
     }
     func openUsing(_ image: CGImage) throws -> URL? {
         let picker = NSOpenPanel()
-        picker.prompt = "打开截图"
+        picker.prompt = L("打开截图")
         picker.directoryURL = URL(fileURLWithPath: "/Applications")
         picker.allowedContentTypes = [.applicationBundle]
         picker.allowsMultipleSelection = false
@@ -48,7 +48,7 @@ extension AppController {
         let file = dir.appendingPathComponent(ExtraPreferences.suggestedName() + ".png")
         try Pixels.export(image, to: file)
         NSWorkspace.shared.open([file], withApplicationAt: app, configuration: .init()) { _, error in
-            if let error { DispatchQueue.main.async { self.alert("打开图片失败", error.localizedDescription) } }
+            if let error { DispatchQueue.main.async { self.alert(L("打开图片失败"), error.localizedDescription) } }
         }
         return file
     }
@@ -67,7 +67,10 @@ extension AppController {
         DispatchQueue.global(qos: .userInitiated).async {
             let request = VNRecognizeTextRequest()
             request.recognitionLevel = .accurate
-            request.recognitionLanguages = ["zh-Hans", "en-US"]
+            request.recognitionLanguages =
+                AppLanguage.current == 1
+                ? ["zh-Hant", "en-US", "zh-Hans"]
+                : (AppLanguage.current == 2 ? ["en-US", "zh-Hans", "zh-Hant"] : ["zh-Hans", "en-US", "zh-Hant"])
             request.usesLanguageCorrection = true
             do {
                 try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
@@ -75,14 +78,14 @@ extension AppController {
                     separator: "\n")
                 DispatchQueue.main.async {
                     if result.isEmpty {
-                        self.alert("没有识别到文字")
+                        self.alert(L("没有识别到文字"))
                         return
                     }
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(result, forType: .string)
                 }
             } catch {
-                DispatchQueue.main.async { self.alert("无法识别文字", error.localizedDescription) }
+                DispatchQueue.main.async { self.alert(L("无法识别文字"), error.localizedDescription) }
             }
         }
     }
@@ -90,18 +93,18 @@ extension AppController {
     func upload(_ image: CGImage) -> Bool {
         let client = defaults.string(forKey: "imgurID")?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !client.isEmpty, client.allSatisfy({ $0.isLetter || $0.isNumber }) else {
-            alert("尚未配置 Imgur", "请先在更多设置中填写自己的 Imgur Client ID。图片未上传。")
+            alert(L("尚未配置 Imgur"), L("请先在更多设置中填写自己的 Imgur Client ID。图片未上传。"))
             return false
         }
         let alert = NSAlert()
-        alert.messageText = "上传这张截图到 Imgur？"
-        alert.informativeText = "图片会发送至第三方，拿到链接的人都能查看。请先检查是否含有个人信息。"
+        alert.messageText = L("上传这张截图到 Imgur？")
+        alert.informativeText = L("图片会发送至第三方，拿到链接的人都能查看。请先检查是否含有个人信息。")
         let preview = NSImageView(frame: NSRect(x: 0, y: 0, width: 360, height: 200))
         preview.imageScaling = .scaleProportionallyDown
         preview.image = NSImage(cgImage: image, size: .zero)
         alert.accessoryView = preview
-        alert.addButton(withTitle: "取消")
-        alert.addButton(withTitle: "确认上传")
+        alert.addButton(withTitle: L("取消"))
+        alert.addButton(withTitle: L("确认上传"))
         guard alert.runModal() == .alertSecondButtonReturn else { return false }
         let data = NSMutableData()
         guard let dest = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil) else {
@@ -126,14 +129,15 @@ extension AppController {
                     let result = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                     let fields = result["data"] as? [String: Any], let link = fields["link"] as? String
                 else {
-                    self.alert("未取得图片链接", error?.localizedDescription ?? "请检查 Imgur 服务及 Client ID。")
+                    self.alert(L("未取得图片链接"), error?.localizedDescription ?? L("请检查 Imgur 服务及 Client ID。"))
                     return
                 }
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(link, forType: .string)
                 let deletion =
-                    (fields["deletehash"] as? String).map { "\n删除地址请自行保存\nhttps://imgur.com/delete/\($0)" } ?? ""
-                self.alert("图片链接已复制", link + deletion)
+                    (fields["deletehash"] as? String).map { "\n" + L("删除地址请自行保存") + "\nhttps://imgur.com/delete/\($0)" }
+                    ?? ""
+                self.alert(L("图片链接已复制"), link + deletion)
             }
         }.resume()
         return true

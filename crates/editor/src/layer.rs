@@ -1,4 +1,7 @@
-use std::{ffi::CString, sync::Arc};
+use std::{
+    ffi::CString,
+    sync::{Arc, OnceLock},
+};
 
 pub type Pt = (f32, f32);
 
@@ -70,9 +73,13 @@ impl TextMask {
 pub(crate) struct Layer {
     pub tool: Tool,
     pub path: Vec<Pt>,
+    // Lazy so a long eraser swipe samples the same smoothed centerline once per stroke.
+    pen_hit_path: OnceLock<Arc<[Pt]>>,
     pub rgb: u32,
     pub size: f32,
     pub number: u32,
+    // Relative creation order of numbered circles, independent of z-order and label.
+    pub step_order: usize,
     pub text: Option<Arc<TextMask>>,
 }
 
@@ -108,9 +115,11 @@ impl Layer {
         Self {
             tool,
             path: vec![origin],
+            pen_hit_path: OnceLock::new(),
             rgb: rgb & 0xffffff,
             size: size_or_default(size),
             number: 0,
+            step_order: 0,
             text: None,
         }
     }
@@ -123,6 +132,7 @@ impl Layer {
     }
 
     pub fn update_path(&mut self, p: Pt) {
+        self.pen_hit_path.take();
         if self.path.len() == 1 || self.tool == Tool::Pen {
             self.path.push(p);
         } else {
@@ -131,6 +141,7 @@ impl Layer {
     }
 
     pub fn translate(&mut self, dx: f32, dy: f32) {
+        self.pen_hit_path.take();
         for (x, y) in &mut self.path {
             *x = (*x + dx).clamp(-1e6, 1e6);
             *y = (*y + dy).clamp(-1e6, 1e6);
@@ -191,6 +202,16 @@ impl Layer {
         ]
     }
 
+    pub fn hits_circle(&self, p: Pt) -> bool {
+        if self.tool != Tool::Number {
+            return false;
+        }
+        let (x, y) = self.first();
+        let radius = jieping_ink::number_radius(self.size);
+        // The journal ring is slightly wider than tall. Include half the pen width.
+        ((p.0 - x) / (radius * 1.053)).hypot((p.1 - y) / (radius * 1.003)) <= 1.
+    }
+
     pub fn hit(&self, p: Pt, scale: f32, slop: f32) -> bool {
         use Tool::*;
         let [x, y, w, h] = self.bounds(scale);
@@ -201,17 +222,17 @@ impl Layer {
         let a = self.first();
         let b = self.last();
         match self.tool {
-            Pen | Marker => {
-                let r = if self.tool == Marker {
-                    slop + jieping_ink::marker_width(self.size) * 0.6
-                } else {
-                    r
-                };
+            Pen => {
+                let path = self
+                    .pen_hit_path
+                    .get_or_init(|| jieping_ink::smooth_path(&self.path).into());
                 distance(p, a) <= r
-                    || self
-                        .path
+                    || path
                         .windows(2)
                         .any(|v| segment_distance(p, v[0], v[1]) <= r)
+            }
+            Marker => {
+                segment_distance(p, a, b) <= slop + jieping_ink::marker_width(self.size) * 0.6
             }
             Line => segment_distance(p, a, b) <= r,
             Arrow => {

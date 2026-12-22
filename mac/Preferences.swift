@@ -5,19 +5,21 @@ import ServiceManagement
 /// managed by macOS and is only changed from the dedicated checkbox action.
 final class ExtraPreferences: NSObject, NSTextFieldDelegate {
     var onChange: (() -> Void)?
+    var onAbout: (() -> Void)?
     private let defaults = UserDefaults.standard
-    private static let defaultPattern = "截屏pro-yyyyMMdd-HHmmss"
+    private static var defaultPattern: String { L("截屏pro-yyyyMMdd-HHmmss") }
     private var window: NSWindow?
     private let toolOptions = ToolOptions()
-    private let magnify = NSButton(checkboxWithTitle: "放大镜", target: nil, action: nil)
-    private let includeCursor = NSButton(checkboxWithTitle: "截图时包含鼠标指针", target: nil, action: nil)
-    private let showHint = NSButton(checkboxWithTitle: "显示框选提示", target: nil, action: nil)
-    private let copySaved = NSButton(checkboxWithTitle: "保存时同时复制", target: nil, action: nil)
-    private let login = NSButton(checkboxWithTitle: "登录 Mac 时自动启动", target: nil, action: nil)
-    private let approval = NSButton(title: "在系统设置中允许…", target: nil, action: nil)
+    private let magnify = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+    private let includeCursor = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+    private let showHint = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+    private let copySaved = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+    private let login = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+    private let approval = NSButton(title: "", target: nil, action: nil)
     private let shade = NSSlider(value: 56, minValue: 0, maxValue: 100, target: nil, action: nil)
     private let shadeLabel = NSTextField(labelWithString: "")
     private let history = NSPopUpButton()
+    private let language = NSPopUpButton()
     private let fonts = NSPopUpButton()
     private let preview = NSTextField(labelWithString: "")
     private let folder = NSTextField(labelWithString: "")
@@ -31,6 +33,9 @@ final class ExtraPreferences: NSObject, NSTextFieldDelegate {
             "copySaved": false, "folder": "", "pattern": Self.defaultPattern,
             "fontName": "", "imgurID": "",
         ])
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(refreshLogin),
+            name: NSApplication.didBecomeActiveNotification, object: nil)
     }
 
     static func suggestedName() -> String {
@@ -62,11 +67,28 @@ final class ExtraPreferences: NSObject, NSTextFieldDelegate {
             result.append(character)
         }
         result = result.trimmingCharacters(in: edges)
-        return result.isEmpty ? "截屏pro-\(Int(moment.timeIntervalSince1970))" : result
+        return result.isEmpty ? L("截屏pro-%@", String(Int(moment.timeIntervalSince1970))) : result
     }
 
     func show() {
         if window == nil { makeWindow() }
+        refreshControls()
+        NSApp.activate()
+        window?.makeKeyAndOrderFront(nil)
+    }
+
+    func reloadLanguage() {
+        // Registration-domain defaults follow the language, while any explicit
+        // filename template in the app's persistent domain takes precedence.
+        defaults.register(defaults: ["pattern": Self.defaultPattern])
+        toolOptions.reloadLanguage()
+        guard window != nil else { return }
+        makeWindow()
+        refreshControls()
+    }
+
+    private func refreshControls() {
+        language.selectItem(at: AppLanguage.selection)
         magnify.state = defaults.bool(forKey: "magnify") ? .on : .off
         includeCursor.state = defaults.bool(forKey: "cursor") ? .on : .off
         showHint.state = defaults.bool(forKey: "hint") ? .on : .off
@@ -80,25 +102,25 @@ final class ExtraPreferences: NSObject, NSTextFieldDelegate {
         clientID.stringValue = defaults.string(forKey: "imgurID") ?? ""
         refreshLogin()
         refreshPaths()
-        NSApp.activate()
-        window?.makeKeyAndOrderFront(nil)
     }
 
     private func makeWindow() {
-        let size = NSSize(width: 560, height: 576)
-        let win = NSWindow(
+        let size = NSSize(width: 560, height: 618)
+        let win = window ?? NSWindow(
             contentRect: NSRect(origin: .zero, size: size),
             styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
+        if window == nil { win.center() }
         window = win
-        win.title = "高级设置"
+        win.title = L("高级设置")
         win.isReleasedWhenClosed = false
-        win.center()
         let page = NSVisualEffectView(frame: NSRect(origin: .zero, size: size))
         page.material = .windowBackground
         win.contentView = page
 
+        var sectionOffset: CGFloat = 0
         func place(_ view: NSView, _ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ h: CGFloat = 24) {
-            view.frame = NSRect(x: x, y: size.height - y - h, width: width, height: h)
+            view.removeFromSuperview()
+            view.frame = NSRect(x: x, y: size.height - sectionOffset - y - h, width: width, height: h)
             page.addSubview(view)
         }
         func label(_ title: String, _ x: CGFloat, _ y: CGFloat, _ width: CGFloat, note: Bool = false) {
@@ -129,29 +151,46 @@ final class ExtraPreferences: NSObject, NSTextFieldDelegate {
             return control
         }
 
-        group("截图与标注", "viewfinder", 12, 114)
+        label(L("界面语言"), 24, 17, 109)
+        language.removeAllItems()
+        language.addItems(withTitles: AppLanguage.names)
+        language.setAccessibilityLabel(L("界面语言"))
+        language.target = self
+        language.action = #selector(changeLanguage(_:))
+        place(language, 132, 10, 276, 30)
+        place(button(L("关于…"), #selector(openAbout)), 419, 9, 109, 32)
+        sectionOffset = 42
+        history.removeAllItems()
+        fonts.removeAllItems()
+        magnify.title = L("放大镜")
+        includeCursor.title = L("截图时包含鼠标指针")
+        showHint.title = L("显示框选提示")
+        copySaved.title = L("保存时同时复制")
+        login.title = L("登录 Mac 时自动启动")
+        approval.title = L("在系统设置中允许…")
+        group(L("截图与标注"), "viewfinder", 12, 114)
         for control in [magnify, includeCursor, showHint, copySaved, shade, history, fonts] as [NSControl] {
             control.target = self
             control.action = #selector(optionChanged(_:))
         }
-        place(includeCursor, 36, 48, 230)
-        place(showHint, 225, 48, 165)
-        place(magnify, 416, 48, 100)
-        label("选区外暗度", 36, 86, 90)
+        place(includeCursor, 36, 48, 177)
+        place(showHint, 220, 48, 176)
+        place(magnify, 405, 48, 119)
+        label(L("选区外暗度"), 36, 86, 99)
         shade.isContinuous = true
-        shade.setAccessibilityLabel("选区外暗度")
+        shade.setAccessibilityLabel(L("选区外暗度"))
         place(shade, 136, 81, 333)
         shadeLabel.font = .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
         shadeLabel.alignment = .right
         place(shadeLabel, 470, 86, 52, 18)
-        label("标注字体", 36, 120, 90)
-        fonts.setAccessibilityLabel("标注字体")
-        fonts.addItem(withTitle: "系统字体")
+        label(L("标注字体"), 36, 120, 90)
+        fonts.setAccessibilityLabel(L("标注字体"))
+        fonts.addItem(withTitle: L("系统字体"))
         fonts.lastItem?.representedObject = ""
         for (face, title) in [
-            ("KaitiSC-Regular", "楷体"), ("STKaiti", "华文楷体"),
-            ("HanziPenSC-W3", "翩翩体"), ("HannotateSC-W5", "手札体"),
-            ("XingkaiSC-Light", "行楷"), ("PingFangSC-Medium", "苹方"),
+            ("KaitiSC-Regular", L("楷体")), ("STKaiti", L("华文楷体")),
+            ("HanziPenSC-W3", L("翩翩体")), ("HannotateSC-W5", L("手札体")),
+            ("XingkaiSC-Light", L("行楷")), ("PingFangSC-Medium", L("苹方")),
             ("Noteworthy-Light", "Noteworthy"), ("BradleyHandITCTT-Bold", "Bradley Hand"),
             ("ChalkboardSE-Regular", "Chalkboard"),
         ] {
@@ -162,35 +201,35 @@ final class ExtraPreferences: NSObject, NSTextFieldDelegate {
         }
         place(fonts, 132, 114, 393, 29)
 
-        group("保存与历史", "folder", 168, 182)
-        label("快速保存到", 36, 211, 93)
+        group(L("保存与历史"), "folder", 168, 182)
+        label(L("快速保存到"), 36, 211, 93)
         folder.lineBreakMode = .byTruncatingMiddle
         folder.font = .systemFont(ofSize: 12.5)
-        place(folder, 137, 211, 223, 20)
-        place(button("选择…", #selector(chooseFolder)), 364, 204, 80, 31)
-        place(button("默认", #selector(resetFolder)), 445, 204, 80, 31)
-        label("文件名模板", 36, 248, 93)
+        place(folder, 137, 211, 200, 20)
+        place(button(L("选择…"), #selector(chooseFolder)), 342, 204, 100, 31)
+        place(button(L("默认"), #selector(resetFolder)), 442, 204, 86, 31)
+        label(L("文件名模板"), 36, 248, 93)
         pattern.delegate = self
         pattern.placeholderString = Self.defaultPattern
         pattern.usesSingleLineMode = true
-        pattern.setAccessibilityLabel("文件名模板")
-        pattern.toolTip = "年 yyyy、月 MM、日 dd、时 HH、分 mm、秒 ss"
+        pattern.setAccessibilityLabel(L("文件名模板"))
+        pattern.toolTip = L("年 yyyy、月 MM、日 dd、时 HH、分 mm、秒 ss")
         place(pattern, 136, 244, 385, 25)
         preview.textColor = .secondaryLabelColor
         preview.font = .systemFont(ofSize: 11.5)
         preview.lineBreakMode = .byTruncatingMiddle
         place(preview, 137, 274, 384, 18)
         place(copySaved, 36, 302, 175)
-        label("本机历史", 254, 306, 75)
-        history.setAccessibilityLabel("本机历史")
+        label(L("本机历史"), 254, 306, 75)
+        history.setAccessibilityLabel(L("本机历史"))
         for count in [0, 10, 20, 50, 100] {
-            history.addItem(withTitle: count == 0 ? "关闭" : "保留最近 \(count) 张")
+            history.addItem(withTitle: count == 0 ? L("不记录") : L("保留最近 %@ 张", String(count)))
             history.lastItem?.tag = count
         }
         place(history, 329, 299, 196, 30)
-        label("开启后会在本机另存截图。关闭后停止记录，已有记录可在历史窗口清空。", 36, 341, 491, note: true)
+        label(L("开启后会在本机另存截图。关闭后停止记录，已有记录可在历史窗口清空。"), 36, 341, 491, note: true)
 
-        group("启动与分享", "switch.2", 392, 103)
+        group(L("启动与分享"), "switch.2", 392, 103)
         login.allowsMixedState = true
         login.target = self
         login.action = #selector(changeLogin)
@@ -198,24 +237,28 @@ final class ExtraPreferences: NSObject, NSTextFieldDelegate {
         approval.target = self
         approval.action = #selector(openLoginItems)
         place(approval, 309, 422, 216, 31)
-        label("Imgur 客户端 ID", 36, 465, 116)
+        label(L("Imgur 客户端 ID"), 36, 465, 116)
         clientID.delegate = self
-        clientID.placeholderString = "选填，仅填写公开的 Client ID"
-        clientID.setAccessibilityLabel("Imgur 客户端 ID")
+        clientID.placeholderString = L("选填，仅填写公开的 Client ID")
+        clientID.setAccessibilityLabel(L("Imgur 客户端 ID"))
         clientID.usesSingleLineMode = true
         place(clientID, 158, 460, 363, 25)
-        label("请勿填写密钥。手动上传后，任何持有公开链接的人都可查看截图。", 36, 493, 494, note: true)
+        label(L("请勿填写密钥。手动上传后，任何持有公开链接的人都可查看截图。"), 36, 493, 494, note: true)
 
-        label("更改会自动保存", 23, 544, 276, note: true)
-        place(button("工具与色盘…", #selector(openTools)), 295, 534, 146, 32)
-        let done = button("完成", #selector(finish))
+        label(L("更改会自动保存"), 23, 544, 276, note: true)
+        place(button(L("工具与色盘…"), #selector(openTools)), 271, 534, 170, 32)
+        let done = button(L("完成"), #selector(finish))
         done.keyEquivalent = "\r"
         place(done, 449, 534, 93, 32)
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(refreshLogin),
-            name: NSApplication.didBecomeActiveNotification, object: nil)
     }
 
+    @objc private func changeLanguage(_ sender: NSPopUpButton) {
+        let index = sender.indexOfSelectedItem
+        guard (0...3).contains(index) else { return }
+        AppLanguage.select(index)
+    }
+
+    @objc private func openAbout() { onAbout?() }
     @objc private func openTools() { toolOptions.show() }
     @objc private func finish() { window?.performClose(nil) }
 
@@ -265,14 +308,14 @@ final class ExtraPreferences: NSObject, NSTextFieldDelegate {
         let path = folderURL.path
         folder.stringValue = (path as NSString).abbreviatingWithTildeInPath
         folder.toolTip = path
-        preview.stringValue = "预览   \(Self.suggestedName()).png"
+        preview.stringValue = L("预览   %@.png", Self.suggestedName())
     }
 
     @objc private func chooseFolder() {
         guard let window else { return }
         let panel = NSOpenPanel()
-        panel.title = "选择快速保存文件夹"
-        panel.prompt = "选择"
+        panel.title = L("选择快速保存文件夹")
+        panel.prompt = L("选择")
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
@@ -311,7 +354,7 @@ final class ExtraPreferences: NSObject, NSTextFieldDelegate {
         } catch {
             if let window {
                 let alert = NSAlert()
-                alert.messageText = "无法更改登录项"
+                alert.messageText = L("无法更改登录项")
                 alert.informativeText = error.localizedDescription
                 alert.beginSheetModal(for: window)
             }

@@ -34,6 +34,11 @@ const char *jp_label_text(void *editor);
 // Only applies to a selected numbered circle. Range 1...999, zero means none selected.
 void jp_set_number(void *editor, uint32_t number);
 uint32_t jp_number(void *editor);
+// Next automatic value and a manual start for the next numbered circle (1...999).
+int32_t jp_next_number(void *editor);
+void jp_start_number(void *editor, int32_t number);
+// Topmost numbered circle under a point, ignoring its leader. No selection changes.
+int32_t jp_number_at(void *editor, float x, float y); // -1 when outside all circles
 // Opacity from 0 (transparent) to 1 (opaque). Affects all marks, including existing ones.
 void jp_opacity(void *editor, float lines, float numbers, float highlighter);
 // Returns selected kind or 0. Writes x, y, width, height to a 4-float buffer if non-null.

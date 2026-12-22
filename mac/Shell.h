@@ -14,8 +14,10 @@ extern "C" {
 typedef void (*JPShellAction)(int32_t action, int32_t value);
 // Main thread only. The single app-owned console view has content size
 // 680 x 560 pt (fixed). Reuse it when reopening. Never transfer ownership.
+// Language 0 Simplified Chinese, 1 Traditional Chinese, 2 English.
+// Remove the current view and call jp_shell_close before changing languages.
 void *jp_shell_open(JPShellAction action, int32_t hotkey, int32_t lines,
-                    int32_t numbers, int32_t marker, int32_t authorized);
+                    int32_t numbers, int32_t marker, int32_t authorized, int32_t language);
 // Synchronize after external preference changes, on reopening, and after
 // handling action 14. Authorized: 1 granted, 0 unknown or not granted.
 void jp_shell_update(int32_t hotkey, int32_t lines, int32_t numbers,

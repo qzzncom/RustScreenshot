@@ -56,7 +56,7 @@ final class InkButton: NSButton {
     var selectedInk = false {
         didSet {
             if selectedInk != oldValue {
-                setAccessibilityValue(selectedInk ? "已选择" : "")
+                setAccessibilityValue(selectedInk ? L("已选择") : "")
                 needsDisplay = true
             }
         }
@@ -163,22 +163,24 @@ final class ToolStrip: NSView {
     private let groups = [[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12], [13, 14], [15, 16], [17, 18, 19, 21, 20]]
         .map { $0.filter { !ToolOptions.hidden.contains($0) } }.filter { !$0.isEmpty }
     private var layoutWidth: CGFloat = 0
-    private static let tools: [(String, String?)] = [
-        ("选择与移动", "cursorarrow"), ("手账笔", "pencil.and.scribble"), ("直线", "line.diagonal"),
-        ("箭头", "arrow.up.right"), ("矩形", "rectangle"), ("椭圆", "oval"),
-        ("荧光笔", "highlighter"), ("手写编号", "1.circle"), ("实心遮挡", "rectangle.fill"),
-        ("马赛克", "square.grid.3x3.fill"), ("模糊", "drop.halffull"), ("文字", "text.cursor"),
-        ("橡皮擦", "eraser"), ("切换颜色（右键）", nil), ("标记设置（空格）", "slider.horizontal.3"),
-        ("撤销（⌘ Z）", "arrow.uturn.backward"), ("重做（⇧ ⌘ Z）", "arrow.uturn.forward"),
-        ("贴在屏幕上", "pin"), ("保存（⌘ S）", "square.and.arrow.down"),
-        ("复制（⌘ C）", "doc.on.doc"), ("取消（Esc）", "xmark"), ("更多", "ellipsis"),
-    ]
+    private static var tools: [(String, String?)] {
+        [
+            (L("选择与移动"), "cursorarrow"), (L("手账笔"), "pencil.and.scribble"), (L("直线"), "line.diagonal"),
+            (L("箭头"), "arrow.up.right"), (L("矩形"), "rectangle"), (L("椭圆"), "oval"),
+            (L("荧光笔"), "highlighter"), (L("手写编号"), "1.circle"), (L("实心遮挡"), "rectangle.fill"),
+            (L("马赛克"), "square.grid.3x3.fill"), (L("模糊"), "drop.halffull"), (L("文字"), "text.cursor"),
+            (L("橡皮擦"), "eraser"), (L("切换颜色（右键）"), nil), (L("标记设置（空格）"), "slider.horizontal.3"),
+            (L("撤销（⌘ Z）"), "arrow.uturn.backward"), (L("重做（⇧ ⌘ Z）"), "arrow.uturn.forward"),
+            (L("贴在屏幕上"), "pin"), (L("保存（⌘ S）"), "square.and.arrow.down"),
+            (L("复制（⌘ C）"), "doc.on.doc"), (L("取消（Esc）"), "xmark"), (L("更多"), "ellipsis"),
+        ]
+    }
 
     init(action: @escaping (Int) -> Void) {
         super.init(frame: .zero)
         let keys = ToolOptions.keys.map { $0.uppercased() }
         for (id, info) in Self.tools.enumerated() {
-            let tip = id < keys.count ? "\(info.0)（\(keys[id])）" : info.0
+            let tip = id < keys.count ? L("%@（%@）", info.0, keys[id]) : info.0
             let button = InkButton(tip, symbol: info.1) { action(id) }
             button.tag = id
             controls[id] = button

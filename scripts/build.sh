@@ -6,6 +6,9 @@ app="$PWD/target/stage.noindex/截屏pro 2.0.app"
 mkdir -p "$app/Contents/"{MacOS,Resources}
 cargo build --locked --release -p jieping-desktop
 cp mac/Info.plist "$app/Contents/"
+for folder in mac/i18n mac/*.lproj; do
+    ditto "$folder" "$app/Contents/Resources/$(basename "$folder")"
+done
 python3 scripts/attribution.py "$app/Contents/Resources/ThirdPartyNotices.txt"
 if [[ ! -s "$app/Contents/Resources/AppIcon.icns" || art/Icon.swift -nt "$app/Contents/Resources/AppIcon.icns" ]]; then
   mkdir -p target/AppIcon.iconset

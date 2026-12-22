@@ -1,0 +1,8 @@
+{
+  "下一个编号": ["下一個編號","Next number"],
+  "当前编号": ["目前編號","Edit number"],
+  "编号减一": ["編號減一","Decrease number"],
+  "编号加一": ["編號加一","Increase number"],
+  "重置为 1": ["重設為 1","Reset to 1"],
+  "输入 1 至 999，回车确认": ["輸入 1 至 999，按 Return 確認","Enter 1–999, then press Return"]
+}

@@ -2,7 +2,7 @@ import AppKit
 import Carbon.HIToolbox
 
 final class HotKey {
-    static let names = ["⌥ F7", "⌃ ⇧ 4", "⌥ ⇧ A", "已关闭", "F7"]
+    static var names: [String] { ["⌥ F7", "⌃ ⇧ 4", "⌥ ⇧ A", L("已关闭"), "F7"] }
     private var registration: EventHotKeyRef?
     private var listener: EventHandlerRef?
     private let callback: () -> Void
