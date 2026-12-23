@@ -89,7 +89,7 @@ bash scripts/build.sh
 open "target/stage.noindex/截屏pro.app"
 ```
 
-默认使用临时签名。退出应用后可运行 `bash scripts/install.sh` 安装到「应用程序」。<br>
+默认使用临时签名。退出应用后可运行 `bash scripts/install.sh` 安装到「应用程序」。若旧版和新版都由本机临时签名，确认来源后使用 `bash scripts/install.sh --upgrade-local-adhoc`。升级会核对应用标识、签名类型和递增的构建号，并将旧版保存在 `target/rollback.noindex`。<br>
 A fresh checkout uses ad hoc signing. Quit the app before running `bash scripts/install.sh` to install it in Applications.
 
 Rust 负责笔触与图层，NSH 构建控制台，Swift 通过 AppKit 和 ScreenCaptureKit 接入 macOS。<br>
@@ -111,4 +111,4 @@ cargo test --locked --release -p jieping-ink -p jieping-editor -p rust-screensho
 python3 scripts/package.py
 ```
 
-Mac 请按上方的 `scripts/build.sh` 构建后再打包。使用 [Desktop release](https://github.com/qzzncom/RustScreenshot/actions/workflows/release.yml) 可手动测试三个平台。更新 Cargo.toml、Cargo.lock、mac/Info.plist 和 docs/release.md 后推送同名版本标签（如 v2.1.0），或在 main 手动运行并勾选 publish。三份安装包全部通过构建后统一发布，附 SHA-256 校验文件。
+Mac 请按上方的 `scripts/build.sh` 构建后再打包。使用 [Desktop release](https://github.com/qzzncom/RustScreenshot/actions/workflows/release.yml) 可手动测试三个平台。更新 Cargo.toml、Cargo.lock、mac/Info.plist 和 docs/release.md 后推送同名版本标签（如 v2.1.0），或在 main 手动运行并勾选 publish。三份安装包全部通过构建后统一发布，附 SHA-256 校验文件。已有完整版本时工作流跳过重复发布。手动构建时可以用 mac_runner 选择其他 Apple 芯片运行环境。

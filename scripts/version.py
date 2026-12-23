@@ -10,4 +10,5 @@ for manifest in Path('crates').glob('*/Cargo.toml'):
 ref = os.getenv("GITHUB_REF", "")
 if ref.startswith("refs/tags/") and ref != f"refs/tags/v{version}":
     raise ValueError(f"Expected tag v{version}")
-print(version)
+if __name__ == "__main__":
+    print(version)

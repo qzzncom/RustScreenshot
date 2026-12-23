@@ -662,3 +662,47 @@ fn editor_window() -> impl IntoElement {
         .child(canvas)
         .child(footer)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use nsh_core::{ApproxTextEngine, Core, MountItem};
+    #[component]
+    fn Preview() -> impl IntoElement {
+        editor_window()
+    }
+    #[test]
+    fn controls_and_canvas_mount_on_small_and_wide_displays() {
+        for (w, h) in [(850., 620.), (1120., 760.), (1440., 900.)] {
+            let mut core = Core::new(ApproxTextEngine, Size::new(px(w), px(h)));
+            core.mount_root(&nsh_core::element::Root::of::<Preview>());
+            let frame = core.commit().unwrap();
+            let mut labels = Vec::new();
+            for item in &frame.items {
+                if let MountItem::Text { id, text, .. } = item {
+                    let at = core.measure(*id).unwrap();
+                    assert!(
+                        at.page.y + at.frame.size.height <= px(h + 1.),
+                        "vertical overflow: {}",
+                        text.text
+                    );
+                    assert!(
+                        at.page.x + at.frame.size.width <= px(w + 1.),
+                        "horizontal overflow: {}",
+                        text.text
+                    );
+                    labels.push(text.text.as_str());
+                }
+            }
+            for required in [
+                tr("截屏", "Capture"),
+                tr("保存 PNG", "Save PNG"),
+                tr("手账笔", "Pen"),
+                tr("圈号", "Numbers"),
+                tr("遮挡", "Cover"),
+            ] {
+                assert!(labels.contains(&required), "missing {required}");
+            }
+        }
+    }
+}

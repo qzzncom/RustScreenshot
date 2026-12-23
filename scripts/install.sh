@@ -31,9 +31,23 @@ stage=$(mktemp -d '/Applications/.JiePingPro2.XXXXXX')
 ditto "$src" "$stage/incoming"
 codesign --verify --deep --strict "$stage/incoming"
 if [[ -e "$installed" ]]; then
-  previous=$(codesign -dr- "$installed" 2>&1 | sed -n 's/^designated => //p')
-  codesign --verify -R="$previous" "$stage/incoming"
-  ditto -c -k --keepParent "$installed" "$archive/2.0-$(date +%Y%m%d-%H%M%S).zip"
+  codesign --verify --strict --deep "$installed"
+  if [[ "${1:-}" == --upgrade-local-adhoc ]] && codesign -dv "$installed" 2>&1 | grep -Fx 'Signature=adhoc' >/dev/null; then
+    # An ad hoc designated requirement is tied to the old binary's cdhash.
+    # Require an explicit local build upgrade and validate both identities.
+    for app in "$installed" "$stage/incoming"; do
+      codesign --verify --strict --deep -R="identifier \"$id\"" "$app"
+      codesign -dv "$app" 2>&1 | grep -Fx 'Signature=adhoc' >/dev/null
+    done
+    old=$(plutil -extract CFBundleVersion raw "$installed/Contents/Info.plist")
+    new=$(plutil -extract CFBundleVersion raw "$stage/incoming/Contents/Info.plist")
+    [[ "$old" =~ ^[0-9]+$ && "$new" =~ ^[0-9]+$ && "$new" -gt "$old" ]]
+  else
+    previous=$(codesign -dr- "$installed" 2>&1 | sed -n 's/^designated => //p')
+    [[ -n "$previous" ]] || { echo '本地临时签名升级请指定 --upgrade-local-adhoc。' >&2; exit 3; }
+    codesign --verify -R="$previous" "$stage/incoming"
+  fi
+  ditto -c -k --keepParent "$installed" "$archive/before-$(date +%Y%m%d-%H%M%S).zip"
   mv "$installed" "$stage/previous"
 fi
 if ! mv "$stage/incoming" "$dst"; then

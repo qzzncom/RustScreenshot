@@ -4,6 +4,11 @@ on:
     tags: ['v*']
   workflow_dispatch:
     inputs:
+      mac_runner:
+        description: Apple silicon runner
+        type: choice
+        default: macos-latest
+        options: [macos-latest, macos-26, macos-15]
       publish:
         description: Publish a new release after all three builds succeed
         type: boolean
@@ -15,11 +20,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH: ${{ startsWith(github.ref, 'refs/tags/v') || (inputs.publish && github.ref == 'refs/heads/main') }}
+        run: python3 scripts/release_plan.py
+
   build:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-26, windows-latest, ubuntu-24.04]
+        runner: ["${{ inputs.mac_runner || 'macos-latest' }}", windows-latest, ubuntu-24.04]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 55
     env:
@@ -52,6 +74,9 @@ jobs:
       - name: macOS host and integration tests
         if: runner.os == 'macOS'
         run: |
+          if [ "$(xcrun --sdk macosx --show-sdk-version | cut -d. -f1)" -lt 26 ]; then
+            export DEVELOPER_DIR="$(find /Applications -maxdepth 1 -name 'Xcode_26*.app' | sort -V | tail -1)/Contents/Developer"
+          fi
           xcrun --sdk macosx --show-sdk-version
           bash scripts/test.sh
           bash scripts/build.sh
@@ -100,4 +125,5 @@ jobs:
           files=("RustScreenshot-$version-macOS-arm64.dmg" "RustScreenshot-$version-Windows-x64-Setup.exe" "RustScreenshot-$version-Linux-amd64.deb")
           for file in "${files[@]}"; do test -s "$file"; done
           sha256sum "${files[@]}" > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
           gh release create "v$version" --target "$GITHUB_SHA" --title "截屏pro $version · macOS / Windows / Linux" --notes-file ../docs/release.md "${files[@]}" SHA256SUMS.txt

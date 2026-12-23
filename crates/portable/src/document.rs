@@ -114,7 +114,7 @@ impl Document {
             let x1 = x0 + rw as usize;
             let y1 = y0 + rh as usize;
             for (iy, row) in bytes.chunks_exact_mut(w as usize * 4).enumerate() {
-                for (ix, p) in row.chunks_exact_mut(4).enumerate() {
+                for (ix, p) in row.as_chunks_mut::<4>().0.iter_mut().enumerate() {
                     if ix < x0 || ix >= x1 || iy < y0 || iy >= y1 {
                         for c in &mut p[..3] {
                             *c /= 2
@@ -161,4 +161,29 @@ mod tests {
         assert!(d.editor.undo());
         assert_eq!(decode(&d.png().unwrap()).unwrap(), img);
     }
+}
+
+#[test]
+fn nested_crops_round_outward_and_cancel_is_lossless() {
+    let source = RgbaImage::from_fn(40, 80, |x, y| image::Rgba([x as u8, y as u8, 0, 255]));
+    let mut d = Document::new(source.clone()).unwrap();
+    assert_eq!(d.point((-2., 200.), (100., 80.), true), Some((0., 80.)));
+    d.begin((4.8, 3.5), Mode::Crop, 0, 1.);
+    d.drag((24.4, 34.6));
+    assert!(d.finish());
+    assert_eq!(d.bounds, [4., 3., 21., 32.]);
+    d.begin((20., 15.), Mode::Crop, 0, 1.);
+    d.drag((10., 4.));
+    d.cancel();
+    assert_eq!(d.bounds, [4., 3., 21., 32.]);
+    d.begin((20., 15.), Mode::Crop, 0, 1.);
+    d.drag((10., 4.));
+    assert!(d.finish());
+    let saved = decode(&d.png().unwrap()).unwrap();
+    assert_eq!(
+        saved,
+        image::imageops::crop_imm(&source, 10, 4, 10, 11).to_image()
+    );
+    d.reset_crop();
+    assert_eq!(decode(&d.png().unwrap()).unwrap(), source);
 }
