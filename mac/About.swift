@@ -38,7 +38,7 @@ final class AboutController: NSObject {
             l.frame = NSRect(x: x, y: y, width: width, height: ceil(font.pointSize * 1.65))
             page.addSubview(l)
         }
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.0.0"
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.1.0"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
         label("RustScreenshot", y: 206, font: .systemFont(ofSize: 24, weight: .bold))
         let caption = AppLanguage.current == 2 ? "" : L("截屏pro") + "   ·   "

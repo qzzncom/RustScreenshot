@@ -1,0 +1,103 @@
+name: Desktop release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a new release after all three builds succeed
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 55
+    env:
+      CARGO_BUILD_JOBS: 3
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 32
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: 2
+      CARGO_NET_RETRY: 5
+      PYTHONUTF8: 1
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev xvfb xauth dbus-x11 fonts-noto-cjk
+      - name: Windows installer compiler
+        if: runner.os == 'Windows'
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - name: Locked dependencies and version check
+        shell: bash
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustc --version
+          python3 scripts/version.py
+          cargo fetch --locked --target "$(rustc -vV | awk '/^host:/ {print $2}')"
+      - name: macOS host and integration tests
+        if: runner.os == 'macOS'
+        run: |
+          xcrun --sdk macosx --show-sdk-version
+          bash scripts/test.sh
+          bash scripts/build.sh
+      - name: Desktop tests and native binary
+        if: runner.os != 'macOS'
+        shell: bash
+        run: |
+          cargo test --locked --release -p jieping-ink -p jieping-editor -p rust-screenshot
+          cargo build --locked --release -p rust-screenshot
+      - name: Exercise X11 capture on an isolated virtual display
+        if: runner.os == 'Linux'
+        run: xvfb-run -a env -u WAYLAND_DISPLAY XDG_SESSION_TYPE=x11 cargo test --locked --release -p rust-screenshot -- --ignored
+      - name: Build installer
+        shell: bash
+        run: python3 scripts/package.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: installer-${{ runner.os }}
+          path: dist/RustScreenshot-*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v') || (inputs.publish && github.ref == 'refs/heads/main')
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: installer-*
+          merge-multiple: true
+          path: dist
+      - name: Verify assets and publish together
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 scripts/version.py)
+          cd dist
+          files=("RustScreenshot-$version-macOS-arm64.dmg" "RustScreenshot-$version-Windows-x64-Setup.exe" "RustScreenshot-$version-Linux-amd64.deb")
+          for file in "${files[@]}"; do test -s "$file"; done
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          gh release create "v$version" --target "$GITHUB_SHA" --title "截屏pro $version · macOS / Windows / Linux" --notes-file ../docs/release.md "${files[@]}" SHA256SUMS.txt

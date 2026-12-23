@@ -12,7 +12,7 @@ extension AppController {
             precondition(AppLanguage.resolve(2, preferred: ["en-GB"]) == 1)
             precondition(AppLanguage.resolve(3, preferred: ["zh-Hans"]) == 2)
             precondition(
-                AppLanguage.text("版本 %@（%@）", language: 2, arguments: ["2.0.0", "20007"]) == "Version 2.0.0 (20007)")
+                AppLanguage.text("版本 %@（%@）", language: 2, arguments: ["2.1.0", "20100"]) == "Version 2.1.0 (20100)")
             precondition(AboutController.website.absoluteString == "https://qzzn.com/tools")
             print("PASS language selection, regional variants, placeholder order, About link")
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

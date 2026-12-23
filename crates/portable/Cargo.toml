@@ -1,0 +1,28 @@
+[package]
+name = "rust-screenshot"
+version = "2.1.0"
+edition = "2024"
+license.workspace = true
+publish = false
+
+[dependencies]
+jieping-editor = { path = "../editor" }
+nsh-core = "=0.10.1"
+nsh-base = { version = "=0.10.1", default-features = false }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+base64 = "0.22"
+sys-locale = "0.3"
+fontdue = "0.9"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+nsh-platform-windows = { version = "=0.10.1", default-features = false }
+windows-sys = {version="0.61",features=["Win32_Graphics_Gdi","Win32_UI_WindowsAndMessaging","Win32_UI_HiDpi"]}
+
+[target.'cfg(target_os = "linux")'.dependencies]
+nsh-platform-linux = { version = "=0.10.1", default-features = false }
+x11rb = { version = "0.13", features = ["image"] }
+ashpd = {version = "0.11", default-features = false, features = ["async-std"]}
+futures-lite = "2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+nsh-platform-macos = { version = "=0.10.1", default-features = false }

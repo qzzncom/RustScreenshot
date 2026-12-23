@@ -2,9 +2,23 @@
   <img src="docs/preview/icon.png" width="100" alt="截屏pro · RustScreenshot">
   <h1>截屏pro · RustScreenshot</h1>
   <p><strong>把截图变成一页手账。</strong><br>Turn a screenshot into a journal page.</p>
-  <p>macOS 14+　·　Apple Silicon　·　Rust + Swift　·　<a href="LICENSE">MIT</a></p>
+  <p>macOS　·　Windows　·　Linux　·　Rust + NSH　·　<a href="LICENSE">MIT</a></p>
   <p><a href="#start">快速上手 · Quick start</a>　/　<a href="#build">构建 · Build</a>　/　<a href="docs/CLI.md">CLI</a>　/　<a href="https://qzzn.com/tools">qzzn ↗</a></p>
 </div>
+
+## [下载安装包 · Download](https://github.com/qzzncom/RustScreenshot/releases/latest)
+
+| 平台 | 安装 | 说明 |
+| --- | --- | --- |
+| macOS 14+ · Apple 芯片 | DMG | 拖入「应用程序」，临时签名，未经 Apple 公证 |
+| Windows 10/11 · x64 | Setup.exe | 预览版，按用户安装，未签名 |
+| Ubuntu 24.04 / Debian 13 · amd64 | DEB | 预览版，GTK 4.14+，Wayland 需桌面截图门户 |
+
+**Windows 和 Linux** 打开应用，点击「截屏」或「延时 3 秒」，也可用 F7。拖动选区裁切，选「恢复全图」可找回原始范围。可以从文件或剪贴板导入图片，用画笔、圈号、文字、箭头和遮挡工具标注。用 Ctrl+Z 撤销、Ctrl+C 复制、Ctrl+S 存为 PNG。Wayland 会请求系统授权，部分桌面无法注册全局快捷键，可直接使用按钮。
+
+**Windows and Linux preview** — Capture now or with a timer, crop the captured desktop, annotate, copy or export PNG. Open images with Ctrl+O or paste with Ctrl+V. Global F7 depends on the desktop. On Wayland, use a desktop with a working Screenshot portal.
+
+下文为 **macOS** 完整版用法。窗口识别、贴图、OCR、历史记录、独立命令行和部分高级设置目前仅在 Mac 提供。The detailed guide below describes the macOS host.
 
 ![读书笔记示例，浅色和深色背景上的手写圈号、荧光笔、箭头和圈线 · Reading notes on light and dark backgrounds](docs/preview/笔记标注.png)
 
@@ -63,7 +77,7 @@ Press <kbd>Space</kbd> after selecting an area and adjust **Pencil Smoothing**. 
 
 ## 从源码构建 · Build from source
 
-当前支持 Apple Silicon Mac，最低运行系统为 macOS 14。构建需要 Xcode 命令行工具、macOS 26 或更新的 SDK、稳定版 Rust 和 Python 3。
+macOS 原生宿主支持 Apple Silicon Mac，最低运行系统为 macOS 14。构建需要 Xcode 命令行工具、macOS 26 或更新的 SDK、稳定版 Rust 和 Python 3。
 
 The app runs on Apple Silicon Macs with macOS 14 or later. Building requires Xcode Command Line Tools, the macOS 26 SDK or newer, stable Rust and Python 3.
 
@@ -86,3 +100,15 @@ Rust handles ink and layers. NSH powers the control panel. Swift integrates AppK
 ---
 
 [MIT](LICENSE)　·　Copyright © 2026 [qzzn](https://qzzn.com/tools)
+
+## 跨平台构建与发布 · Desktop builds
+
+三端共用 `jieping-editor` 和 `jieping-ink`。Mac 通过 NSH 与 Swift/AppKit 集成，Windows 和 Linux 使用 `crates/portable` 的 NSH 原生窗口，分别由 GDI、X11 与 Wayland 桌面门户采集。Linux 构建前安装 GTK 4.14+ 开发包、pkg-config，建议安装 fonts-noto-cjk。Windows 使用 MSVC Rust 工具链和 Inno Setup 6。
+
+```sh
+cargo build --locked --release -p rust-screenshot
+cargo test --locked --release -p jieping-ink -p jieping-editor -p rust-screenshot
+python3 scripts/package.py
+```
+
+Mac 请按上方的 `scripts/build.sh` 构建后再打包。使用 [Desktop release](https://github.com/qzzncom/RustScreenshot/actions/workflows/release.yml) 可手动测试三个平台。更新 Cargo.toml、Cargo.lock、mac/Info.plist 和 docs/release.md 后推送同名版本标签（如 v2.1.0），或在 main 手动运行并勾选 publish。三份安装包全部通过构建后统一发布，附 SHA-256 校验文件。

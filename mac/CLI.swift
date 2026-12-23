@@ -29,7 +29,7 @@ struct CaptureCLI {
         switch first {
         case "-v", "--version", "version":
             let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
-            print(L("截屏pro %@", version ?? "2.0.0"))
+            print(L("截屏pro %@", version ?? "2.1.0"))
             exit(0)
         case "-h", "--help", "help":
             print(help)
